@@ -1,12 +1,12 @@
-import React, { useState } from 'react'
+import React, { useState } from 'react';
 import {
   Text,
   TextInput,
   View,
   TextInputProps,
-  StyleSheet
-} from 'react-native'
-import Styles from '../../utils/Styles'
+  StyleSheet,
+} from 'react-native';
+import Styles from '../../utils/Styles';
 
 interface FormFieldProps extends TextInputProps {
   label: string
@@ -17,50 +17,50 @@ interface FormFieldProps extends TextInputProps {
 }
 
 function FormField({label, validationPattern, invalidLabel, allowedCharsPattern, onValidChange, ...textInputProps}: FormFieldProps): React.JSX.Element {
-  const [text, setText] = useState('')
-  
+  const [text, setText] = useState('');
+
   const updateText = (newText: string) => {
     if(isValid(newText) || newText.length === 0) {
-      onValidChange(newText)
+      onValidChange(newText);
     }
-    setText(clearUnallowedChars(newText))
-  }
-  
+    setText(clearUnallowedChars(newText));
+  };
+
   function isValid(input: string): boolean {
-    return validationPattern ? validationPattern.test(input) : true
+    return validationPattern ? validationPattern.test(input) : true;
   }
   function clearUnallowedChars(input: string): string {
     if(allowedCharsPattern) {
-      return input.replace(allowedCharsPattern, '')
+      return input.replace(allowedCharsPattern, '');
     }
-    return input
-  } 
-  
+    return input;
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{ label }</Text>
       <View style={styles.inputContainer}>
         <TextInput
-          style={styles.input} 
+          style={styles.input}
           onChangeText={updateText}
           value={text}
           {...textInputProps}
           selectionColor={Styles.Colors.darkGray}
         />
       </View>
-      {!isValid(text) && text.length > 0 && invalidLabel && 
+      {!isValid(text) && text.length > 0 && invalidLabel &&
         <Text style={styles.invalidLabel}>
           { invalidLabel }
         </Text>
       }
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
     justifyContent: 'center',
-    alignItems: 'flex-start'
+    alignItems: 'flex-start',
   },
   input: {
     width: 150,
@@ -76,11 +76,11 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
   },
   label: {
-    color: Styles.Colors.darkGray
+    color: Styles.Colors.darkGray,
   },
   invalidLabel: {
-    color: Styles.Colors.secondary
-  }
-})
+    color: Styles.Colors.secondary,
+  },
+});
 
-export default FormField
+export default FormField;

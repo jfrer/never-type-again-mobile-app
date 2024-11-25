@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { Text, Button, StyleSheet, View } from "react-native";
-import { useServer } from "../utils/ServerContext";
-import FormField from "./base/FormField";
-import Styles from "../utils/Styles";
+import { useState } from 'react';
+import { Text, Button, StyleSheet, View } from 'react-native';
+import { useServer } from '../utils/ServerContext';
+import FormField from './base/FormField';
+import Styles from '../utils/Styles';
 
 function SendMsgForm() {
   const [message, setMessage] = useState('');
@@ -21,7 +21,7 @@ function SendMsgForm() {
           msg: message,
         }),
         });
-        setFormFieldResetter(!formFieldResetter)
+        setFormFieldResetter(!formFieldResetter);
       }
     }
     catch (error: any) {
@@ -33,18 +33,18 @@ function SendMsgForm() {
     <Text>Address of your PC: { server.serverAddress }</Text>
     <Text>Status: { server.connected ? 'connected' : 'not connected'}</Text>
     <View style={styles.formFieldView}>
-      <FormField key={formFieldResetter + ''} label="Enter a message" onValidChange={setMessage}></FormField>
+      <FormField key={formFieldResetter + ''} label="Enter a message" onValidChange={setMessage} />
     </View>
-    
-    <Button title='Send' color={Styles.Colors.primary} disabled={!message || !server.connected } onPress={sendMessage}></Button>
+
+    <Button title="Send" color={Styles.Colors.primary} disabled={!message || !server.connected } onPress={sendMessage} />
     </>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   formFieldView : {
-    marginBottom: 10
-  }
-})
+    marginBottom: 10,
+  },
+});
 
-export default SendMsgForm
+export default SendMsgForm;

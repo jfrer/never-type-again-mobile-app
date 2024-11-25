@@ -2,7 +2,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import TabBarButton from '../components/base/TabBarButton';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import Styles from '../utils/Styles';
-import { Text } from 'react-native';
+import { IconProps } from 'react-native-vector-icons/Icon';
 
 const Tab = createBottomTabNavigator();
 
@@ -18,30 +18,31 @@ function TabBar({screens}: TabBarProps) {
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarButton: (props) => <TabBarButton {...props}/>,
-        animation: 'shift'
+        tabBarButton: (props) => TabBarButton({...props}),
+        animation: 'shift',
     }}>
     { screens.map(screen => {
-      return( 
-        <Tab.Screen 
+      return(
+        <Tab.Screen
           options={
-            { tabBarIcon: (props) => (
-                <Icon 
-                  name={screen.iconName} 
-                  {...props}
-                >
-                </Icon>),
+            { tabBarIcon: (props) => TabIcon({name: screen.iconName, ...props}),
               tabBarActiveTintColor: Styles.Colors.primary,
-              tabBarInactiveTintColor: Styles.Colors.gray
+              tabBarInactiveTintColor: Styles.Colors.gray,
             }
-          } 
-          key={screen.name} 
-          name={screen.name} 
+          }
+          key={screen.name}
+          name={screen.name}
           component={screen.component}
         />
-      )
+      );
     })}
     </Tab.Navigator>
+  );
+}
+
+function TabIcon (props: IconProps) {
+  return (
+    <Icon {...props} />
   );
 }
 

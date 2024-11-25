@@ -1,10 +1,10 @@
-import React, { createContext, Dispatch, useContext, useReducer } from "react";
-import { ServerDispatchAction, ServerInfo } from "./Types";
+import React, { createContext, Dispatch, useContext, useReducer } from 'react';
+import { ServerDispatchAction, ServerInfo } from './Types';
 
 const initialServerInfo = {
   serverAddress: '',
-  connected: false
-}
+  connected: false,
+};
 
 const ServerContext = createContext<ServerInfo>(initialServerInfo);
 
@@ -24,7 +24,7 @@ export function ServerContextProvider({children}: ServerContextProviderProps): R
     <ServerContext.Provider value={serverInfo}>
        <ServerDispatchContext.Provider value={dispatch}>
           {children}
-        </ServerDispatchContext.Provider> 
+        </ServerDispatchContext.Provider>
     </ServerContext.Provider>
   );
 }
@@ -40,10 +40,10 @@ export function useServerDispatch() {
 function serverInfoReducer(serverInfo: ServerInfo, action: ServerDispatchAction): ServerInfo {
   switch (action.type) {
     case 'connect': {
-      return { serverAddress: action.connectionStatus.serverAddress, connected: action.connectionStatus.ok}
+      return { serverAddress: action.connectionStatus.serverAddress, connected: action.connectionStatus.ok};
     }
     case 'disconnect': {
-      return { serverAddress: serverInfo.serverAddress, connected: false}
+      return { serverAddress: serverInfo.serverAddress, connected: false};
     }
     default: {
       throw Error('Unknown action: ' + action.type);

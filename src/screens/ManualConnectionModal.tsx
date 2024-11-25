@@ -1,23 +1,26 @@
-import { useNavigation } from "@react-navigation/native"
-import { View } from "react-native"
-import IPAddressForm from "../components/IPAddressForm"
-import { ConnectionStatus } from "../utils/Types"
+//import { useNavigation } from '@react-navigation/native';
+import { StyleSheet, View } from 'react-native';
+import IPAddressForm from '../components/IPAddressForm';
 
 function ManualConnectionModal(): React.JSX.Element {
-  const navigation = useNavigation()
-  //watch if change go back
+  //const navigation = useNavigation();
+  //TODO: watch if change go back
   return (
     <View
-      style={{
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center'
-
-      }}
+      style={styles.container}
     >
     <IPAddressForm/>
     </View>
-  )
+  );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+
+  },
+});
 
 export default ManualConnectionModal;
