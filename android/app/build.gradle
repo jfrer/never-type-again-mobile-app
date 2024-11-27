@@ -5,6 +5,9 @@ apply plugin: "com.facebook.react"
 //Icons setup, see https://github.com/oblador/react-native-vector-icons?tab=readme-ov-file#android-setup
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 
+Properties properties = new Properties()
+properties.load(project.file('local.properties').newDataInputStream())
+
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
@@ -75,6 +78,8 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'org.webkit:android-jsc:+'
 
+def DOCLENS_NINJA_PATH  = properties.getProperty('DOCLENS_NINJA_PATH')
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -87,6 +92,12 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        //replace path name with your own path to ninja, see: https://github.com/th3rdwave/react-native-safe-area-context/issues/424#issuecomment-2454869033
+        externalNativeBuild {
+            cmake {
+                arguments "-DCMAKE_MAKE_PROGRAM=${DOCLENS_NINJA_PATH}", "-DCMAKE_OBJECT_PATH_MAX=1024"
+            }
+        }
     }
     signingConfigs {
         debug {
@@ -94,6 +105,21 @@ android {
             storePassword 'android'
             keyAlias 'androiddebugkey'
             keyPassword 'android'
+        }
+        release {
+            def DOCLENS_UPLOAD_STORE_FILE  = properties.getProperty('DOCLENS_UPLOAD_STORE_FILE')
+            def DOCLENS_UPLOAD_KEY_ALIAS = properties.getProperty('DOCLENS_UPLOAD_KEY_ALIAS')
+            def DOCLENS_UPLOAD_STORE_PASSWORD  = properties.getProperty('DOCLENS_UPLOAD_STORE_PASSWORD')
+            def DOCLENS_UPLOAD_KEY_PASSWORD = properties.getProperty('DOCLENS_UPLOAD_KEY_PASSWORD')
+            
+            if (DOCLENS_UPLOAD_STORE_FILE) {
+            //if (project.hasProperty('DOCLENS_UPLOAD_STORE_FILE')) {
+                storeFile file(DOCLENS_UPLOAD_STORE_FILE)
+                storePassword DOCLENS_UPLOAD_STORE_PASSWORD
+                keyAlias DOCLENS_UPLOAD_KEY_ALIAS
+                keyPassword DOCLENS_UPLOAD_KEY_PASSWORD
+            }
+            project.logger.lifecycle('Please check the android/app/build.gradle and add the defined properties under android/app/local.properties')
         }
     }
     buildTypes {
@@ -103,7 +129,7 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
