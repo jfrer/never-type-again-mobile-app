@@ -113,13 +113,14 @@ android {
             def DOCLENS_UPLOAD_KEY_PASSWORD = properties.getProperty('DOCLENS_UPLOAD_KEY_PASSWORD')
             
             if (DOCLENS_UPLOAD_STORE_FILE) {
-            //if (project.hasProperty('DOCLENS_UPLOAD_STORE_FILE')) {
                 storeFile file(DOCLENS_UPLOAD_STORE_FILE)
                 storePassword DOCLENS_UPLOAD_STORE_PASSWORD
                 keyAlias DOCLENS_UPLOAD_KEY_ALIAS
                 keyPassword DOCLENS_UPLOAD_KEY_PASSWORD
             }
-            project.logger.lifecycle('Please check the android/app/build.gradle and add the defined properties under android/app/local.properties')
+            else {
+                project.logger.lifecycle('Please check the android/app/build.gradle and add the defined properties under android/app/local.properties')
+            }
         }
     }
     buildTypes {

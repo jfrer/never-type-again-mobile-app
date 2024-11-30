@@ -29,15 +29,14 @@ function SendMsgForm() {
     }
   }
   return (
-    <>
-    <Text>Address of your PC: { server.serverAddress }</Text>
-    <Text>Status: { server.connected ? 'connected' : 'not connected'}</Text>
-    <View style={styles.formFieldView}>
-      <FormField key={formFieldResetter + ''} label="Enter a message" onValidChange={setMessage} />
-    </View>
+    <View>
+      <Text>Status: { server.connected ? 'connected' : 'not connected'}</Text>
+      <View style={styles.formFieldView}>
+        <FormField key={formFieldResetter + ''} label="Enter a message" onValidChange={setMessage} />
+      </View>
 
-    <Button title="Send" color={Styles.Colors.primary} disabled={!message || !server.connected } onPress={sendMessage} />
-    </>
+      <Button title="Send" color={Styles.Colors.primary} disabled={!message || !server.connected } onPress={sendMessage} />
+    </View>
   );
 }
 
