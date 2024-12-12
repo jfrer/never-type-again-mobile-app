@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import SendMsgForm from '../components/SendMsgForm';
+import OCRCamera from '../components/OCRCamera';
 
 function HomeScreen(): React.JSX.Element {
 
@@ -7,7 +8,7 @@ function HomeScreen(): React.JSX.Element {
     <View
       style={styles.container}
     >
-    <SendMsgForm />
+    <OCRCamera></OCRCamera>
     </View>
   );
 }
@@ -15,8 +16,8 @@ function HomeScreen(): React.JSX.Element {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    //justifyContent: 'center',
+    //alignItems: 'center',
 
   },
 });
