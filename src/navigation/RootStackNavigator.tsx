@@ -3,8 +3,15 @@ import HomeScreen from '../screens/HomeScreen';
 import ManualConnectionModal from '../screens/ManualConnectionModal';
 import SettingsScreen from '../screens/SettingsScreen';
 import TabBar from './TabBar';
+import SendTextModal from '../screens/SendTextModal';
 
-const RootStack = createNativeStackNavigator();
+export type RootStackParamList = {
+  "Doc Lens": undefined;
+  "Manual Connection": undefined;
+  "Send Text": { text: string };
+};
+
+const RootStack = createNativeStackNavigator<RootStackParamList>();
 
 function RootStackNavigator(): React.JSX.Element {
   return (
@@ -14,6 +21,7 @@ function RootStackNavigator(): React.JSX.Element {
         </RootStack.Group>
         <RootStack.Group screenOptions={{ presentation: 'modal' }}>
         <RootStack.Screen name="Manual Connection" component={ManualConnectionModal} />
+        <RootStack.Screen name="Send Text" component={SendTextModal} />
       </RootStack.Group>
       </RootStack.Navigator>
   );
