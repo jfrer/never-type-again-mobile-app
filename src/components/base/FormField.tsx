@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Text,
   TextInput,
@@ -10,31 +10,39 @@ import Styles from '../../utils/Styles';
 
 interface FormFieldProps extends TextInputProps {
   label: string
+  defaultText?: string,
   validationPattern?: RegExp
   invalidLabel?: string
   allowedCharsPattern?: RegExp
   onValidChange: (e: any) => void
 }
 
-function FormField({label, validationPattern, invalidLabel, allowedCharsPattern, onValidChange, ...textInputProps}: FormFieldProps): React.JSX.Element {
-  const [text, setText] = useState('');
+function FormField({label, defaultText, validationPattern, invalidLabel, allowedCharsPattern, onValidChange, ...textInputProps}: FormFieldProps): React.JSX.Element {
+  const [text, setText] = useState(defaultText ?? '');
+
+  const [isValid, setIsValid] = useState(validate(text));
 
   const updateText = (newText: string) => {
-    if(isValid(newText) || newText.length === 0) {
-      onValidChange(newText);
-    }
+    setIsValid(newText.length === 0 || validate(newText));
     setText(clearUnallowedChars(newText));
   };
 
-  function isValid(input: string): boolean {
-    return validationPattern ? validationPattern.test(input) : true;
+  function validate(text: string): boolean {
+    return validationPattern ? validationPattern.test(text) : true;
   }
+  
   function clearUnallowedChars(input: string): string {
     if(allowedCharsPattern) {
       return input.replace(allowedCharsPattern, '');
     }
     return input;
   }
+
+  useEffect(() => {
+    if (isValid) {
+      onValidChange(text);
+    }
+  }, [isValid, text]);
 
   return (
     <View style={styles.container}>
@@ -48,7 +56,7 @@ function FormField({label, validationPattern, invalidLabel, allowedCharsPattern,
           selectionColor={Styles.Colors.darkGray}
         />
       </View>
-      {!isValid(text) && text.length > 0 && invalidLabel &&
+      {!isValid && text.length > 0 && invalidLabel &&
         <Text style={styles.invalidLabel}>
           { invalidLabel }
         </Text>

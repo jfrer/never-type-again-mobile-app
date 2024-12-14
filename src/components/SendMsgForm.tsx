@@ -3,25 +3,34 @@ import { Text, Button, StyleSheet, View } from 'react-native';
 import { useServer } from '../utils/ServerContext';
 import FormField from './base/FormField';
 import Styles from '../utils/Styles';
+import React from 'react';
 
-function SendMsgForm() {
+type Props = {
+  defaultText: string
+  onMessageSend: () => void
+}
+function SendMsgForm({ defaultText, onMessageSend }: Props) {
   const [message, setMessage] = useState('');
   const [formFieldResetter, setFormFieldResetter] = useState(true);
   const server = useServer();
+  const [loading, setLoading] = useState(false);
   async function sendMessage() {
     try {
       if (server.connected) {
-       await fetch(server.serverAddress, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          msg: message,
-        }),
+        setLoading(true);
+        await fetch(server.serverAddress, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            msg: message,
+          }),
         });
         setFormFieldResetter(!formFieldResetter);
+        onMessageSend();
+        setLoading(false);
       }
     }
     catch (error: any) {
@@ -29,14 +38,20 @@ function SendMsgForm() {
     }
   }
   return (
-    <View>
-      <Text>Status: { server.connected ? 'connected' : 'not connected'}</Text>
-      <View style={styles.formFieldView}>
-        <FormField key={formFieldResetter + ''} label="Enter a message" onValidChange={setMessage} />
-      </View>
+    <>{ !loading ?
+      <View>
+        <Text>Status: { server.connected ? 'connected' : 'not connected'}</Text>
+        <View style={styles.formFieldView}>
+          <FormField key={formFieldResetter + ''} label="Enter a message" onValidChange={setMessage} defaultText={defaultText}/>
+        </View>
 
-      <Button title="Send" color={Styles.Colors.primary} disabled={!message || !server.connected } onPress={sendMessage} />
+        <Button title="Send" color={Styles.Colors.primary} disabled={!message || !server.connected } onPress={sendMessage} />
     </View>
+    :
+    <View>
+      <Text>Loading...</Text>
+    </View> }
+    </>
   );
 }
 

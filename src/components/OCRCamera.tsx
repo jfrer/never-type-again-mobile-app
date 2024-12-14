@@ -1,48 +1,65 @@
 import { useAppState } from "@react-native-community/hooks";
-import { useIsFocused } from "@react-navigation/native";
-import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { Camera, useCameraDevice, useCameraFormat, useCameraPermission, useFrameProcessor } from "react-native-vision-camera"
+import { ParamListBase, useIsFocused, useNavigation } from "@react-navigation/native";
+import React, { useEffect, useState } from "react";
+import { Button, Dimensions, StyleSheet, Text, View } from "react-native";
+import { Camera, runAsync, runAtTargetFps, useCameraDevice, useCameraFormat, useCameraPermission, useFrameProcessor } from "react-native-vision-camera"
 import PermissionsPage from "./PermissionsPage";
-import { scanOCR } from "@ismaelmoreiraa/vision-camera-ocr";
+import { OCRFrame, scanOCR } from "@ismaelmoreiraa/vision-camera-ocr";
+import { Worklets } from "react-native-worklets-core";
+import Styles from "../utils/Styles";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 function OCRCamera(): React.JSX.Element {
+  const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
+  const { hasPermission, requestPermission } = useCameraPermission();
   const device = useCameraDevice('back');
   const isFocused = useIsFocused();
   const appState = useAppState();
   const isActive = isFocused && appState === "active";
-  const [targetFps] = useState(60);
   const format = useCameraFormat(device, [
-    {videoResolution: 'max'},
-    {photoResolution: 'max'},
+    {videoResolution: Dimensions.get('window')},
+    { fps: 60 }
   ]);
-  const fps = Math.min(format?.maxFps ?? 1, targetFps);
+  const [OCRText, setOCRText] = useState('');
+  const onOCRResult = Worklets.createRunOnJS((text: string) => {
+    setOCRText(text);
+  });
 
-  const { hasPermission } = useCameraPermission();
-  
   const frameProcessor = useFrameProcessor((frame) => {
     'worklet';
-    const data = scanOCR(frame);
-    console.log(data.result?.text);
-  }, []);
+    runAsync(frame, () => {
+      'worklet'
+      const data = scanOCR(frame);
+      console.log(data.result?.text);
+      if(data.result.text !== OCRText) {
+        onOCRResult(data.result.text);
+      }
+    })
+    
+  }, [onOCRResult]);
 
-  if (!hasPermission) {
-    return <PermissionsPage/>
-  }
-  console.log("has permission")
+  useEffect(() => {
+    if (!hasPermission) {
+      requestPermission();
+    }
+  }, [hasPermission, requestPermission]);
+
   return(
     <View style={styles.cameraContainer}>{ device ? 
-      <Camera
-        style={styles.camera}
-        frameProcessor={frameProcessor}
-        device={device}
-        format={format}
-        fps={fps}
-        isActive={isActive}>
-
-    </Camera>
+      <>
+        <Camera
+          style={styles.camera}
+          frameProcessor={frameProcessor}
+          device={device}
+          format={format}
+          fps={format?.maxFps}
+          video
+          isActive={isActive}>
+        </Camera>
+        {OCRText ? <Button title="Send" color={Styles.Colors.primary} onPress={() => navigation.push('Send Text', { text: OCRText})}></Button> : <></>}
+      </>
     :
-    <Text>No device</Text>
+      <Text>No device</Text>
     }</View>
   )
 }
