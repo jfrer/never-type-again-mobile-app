@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, Button, StyleSheet, View } from 'react-native';
+import { Text, Button, StyleSheet, View, ActivityIndicator } from 'react-native';
 import { useServer } from '../utils/ServerContext';
 import FormField from './base/FormField';
 import Styles from '../utils/Styles';
@@ -42,14 +42,14 @@ function SendMsgForm({ defaultText, onMessageSend }: Props) {
       <View>
         <Text>Status: { server.connected ? 'connected' : 'not connected'}</Text>
         <View style={styles.formFieldView}>
-          <FormField inputStyles={styles.input} key={formFieldResetter + ''} multiline={true} numberOfLines={20} label="Enter a message" onValidChange={setMessage} defaultText={defaultText}/>
+          <FormField inputStyles={styles.input} key={formFieldResetter + ''} multiline={true} numberOfLines={20} label="Edit the text:" onValidChange={setMessage} defaultText={defaultText}/>
         </View>
 
         <Button title="Send" color={Styles.Colors.primary} disabled={!message || !server.connected } onPress={sendMessage} />
     </View>
     :
     <View>
-      <Text>Loading...</Text>
+      <ActivityIndicator style={styles.loadingSpinner} size="large" color={Styles.Colors.primary}></ActivityIndicator>
     </View> }
     </>
   );
@@ -63,6 +63,9 @@ const styles = StyleSheet.create({
     minWidth: '80%',
     height: 'auto',
     padding: 10
+  },
+  loadingSpinner: {
+    flex: 1
   }
 });
 
