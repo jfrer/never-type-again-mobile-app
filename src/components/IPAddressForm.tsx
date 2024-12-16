@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Button, StyleSheet, Text, View } from 'react-native';
 import FormField from './base/FormField';
 import Styles from '../utils/Styles';
 import { ConnectionStatus } from '../utils/Types';
 import { useServerDispatch } from '../utils/ServerContext';
+import React from 'react';
 
 
 function IPAddressForm(): React.JSX.Element {
@@ -33,11 +34,14 @@ function IPAddressForm(): React.JSX.Element {
 
   return(
     <View>
-      <Text style={styles.header}>Manual Connection</Text>
       {loading ?
-        <Text>Loading...</Text>
+        <>
+        <Text style={styles.waitingText}>{ "Requesting to connect to" + serverAddress }</Text>
+        <ActivityIndicator size="large" color={Styles.Colors.primary}></ActivityIndicator>
+        </>
       :
       <>
+      <Text style={styles.header}>Manual Connection</Text>
       <View style={styles.formFieldView}>
         <FormField
           label="Enter IPv4 Address:"
@@ -87,6 +91,9 @@ const styles = StyleSheet.create({
     marginVertical: 15,
     alignItems: 'center',
   },
+  waitingText: {
+    marginBottom: 20
+  }
 });
 
 export default IPAddressForm;

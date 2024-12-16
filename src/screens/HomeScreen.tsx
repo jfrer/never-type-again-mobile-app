@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import SendMsgForm from '../components/SendMsgForm';
-import OCRCamera from '../components/OCRCamera';
+import OCRCamera from '../components/camera/OCRCamera';
 
 function HomeScreen(): React.JSX.Element {
 

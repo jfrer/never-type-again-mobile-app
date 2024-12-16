@@ -4,11 +4,13 @@ import ManualConnectionModal from '../screens/ManualConnectionModal';
 import SettingsScreen from '../screens/SettingsScreen';
 import TabBar from './TabBar';
 import SendTextModal from '../screens/SendTextModal';
+import ScanQRCodeModal from '../screens/ScanQRCodeModal';
 
 export type RootStackParamList = {
   "Doc Lens": undefined;
   "Manual Connection": undefined;
   "Send Text": { text: string };
+  "Connect via QR-Code": undefined
 };
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
@@ -22,6 +24,7 @@ function RootStackNavigator(): React.JSX.Element {
         <RootStack.Group screenOptions={{ presentation: 'modal' }}>
         <RootStack.Screen name="Manual Connection" component={ManualConnectionModal} />
         <RootStack.Screen name="Send Text" component={SendTextModal} />
+        <RootStack.Screen name="Connect via QR-Code" component={ScanQRCodeModal} />
       </RootStack.Group>
       </RootStack.Navigator>
   );
