@@ -30,8 +30,8 @@ function OCRCamera(): React.JSX.Element {
     runAsync(frame, () => {
       'worklet'
       const data = scanOCR(frame);
-      console.log(data.result?.text);
       if(data.result.text !== OCRText) {
+        console.log(data.result.text);
         onOCRResult(data.result.text);
       }
     })
@@ -53,6 +53,7 @@ function OCRCamera(): React.JSX.Element {
           device={device}
           format={format}
           fps={format?.maxFps}
+          photoQualityBalance="speed"
           video
           isActive={isActive}>
         </Camera>

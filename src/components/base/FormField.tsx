@@ -14,10 +14,11 @@ interface FormFieldProps extends TextInputProps {
   validationPattern?: RegExp
   invalidLabel?: string
   allowedCharsPattern?: RegExp
+  inputStyles?: any
   onValidChange: (e: any) => void
 }
 
-function FormField({label, defaultText, validationPattern, invalidLabel, allowedCharsPattern, onValidChange, ...textInputProps}: FormFieldProps): React.JSX.Element {
+function FormField({label, defaultText, validationPattern, invalidLabel, allowedCharsPattern, inputStyles, onValidChange, ...textInputProps}: FormFieldProps): React.JSX.Element {
   const [text, setText] = useState(defaultText ?? '');
 
   const [isValid, setIsValid] = useState(validate(text));
@@ -47,9 +48,9 @@ function FormField({label, defaultText, validationPattern, invalidLabel, allowed
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{ label }</Text>
-      <View style={styles.inputContainer}>
+      <View style={[styles.inputContainer, {height: inputStyles?.height ?? styles.inputContainer.height }]}>
         <TextInput
-          style={styles.input}
+          style={[styles.input, inputStyles]}
           onChangeText={updateText}
           value={text}
           {...textInputProps}
@@ -71,7 +72,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   input: {
-    width: 150,
+    minWidth: 150,
     height: 40,
     color: Styles.Colors.darkGray,
   },

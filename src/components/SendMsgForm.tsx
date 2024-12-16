@@ -42,7 +42,7 @@ function SendMsgForm({ defaultText, onMessageSend }: Props) {
       <View>
         <Text>Status: { server.connected ? 'connected' : 'not connected'}</Text>
         <View style={styles.formFieldView}>
-          <FormField key={formFieldResetter + ''} label="Enter a message" onValidChange={setMessage} defaultText={defaultText}/>
+          <FormField inputStyles={styles.input} key={formFieldResetter + ''} multiline={true} numberOfLines={20} label="Enter a message" onValidChange={setMessage} defaultText={defaultText}/>
         </View>
 
         <Button title="Send" color={Styles.Colors.primary} disabled={!message || !server.connected } onPress={sendMessage} />
@@ -59,6 +59,11 @@ const styles = StyleSheet.create({
   formFieldView : {
     marginBottom: 10,
   },
+  input: {
+    minWidth: '80%',
+    height: 'auto',
+    padding: 10
+  }
 });
 
 export default SendMsgForm;
