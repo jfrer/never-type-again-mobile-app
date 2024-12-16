@@ -77,3 +77,14 @@ To learn more about React Native, take a look at the following resources:
 - [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
 - [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
 - [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+
+# Local variables: Android - release & building
+Add a local.properties file under android/app and replace the following values with your own values.
+The first four values are used to generate a [release](https://reactnative.dev/docs/signed-apk-android), the last is to [circumvent the path limit of windows](https://github.com/th3rdwave/react-native-safe-area-context/issues/424#issuecomment-2454869033). The path needs to be added even if you don't follow these steps.
+```
+DOCLENS_UPLOAD_STORE_FILE=my-upload-key.keystore
+DOCLENS_UPLOAD_KEY_ALIAS=my-key-alias
+DOCLENS_UPLOAD_STORE_PASSWORD=******
+DOCLENS_UPLOAD_KEY_PASSWORD=******
+DOCLENS_NINJA_PATH=C:\\Users\\username\\AppData\\Local\\Android\\Sdk\\cmake\\3.22.1\\bin\\ninja.exe
+```
