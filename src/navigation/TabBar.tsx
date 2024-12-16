@@ -28,6 +28,7 @@ function TabBar({screens}: TabBarProps) {
             { tabBarIcon: (props) => TabIcon({name: screen.iconName, ...props}),
               tabBarActiveTintColor: Styles.Colors.primary,
               tabBarInactiveTintColor: Styles.Colors.gray,
+              headerShown: false,
             }
           }
           key={screen.name}
