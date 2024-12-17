@@ -2,9 +2,10 @@ import { useAppState } from "@react-native-community/hooks";
 import { ParamListBase, useIsFocused, useNavigation } from "@react-navigation/native";
 import React, { useEffect, useState } from "react";
 import { Button, Dimensions, StyleSheet, Text, View } from "react-native";
-import { Camera, runAsync, useCameraDevice, useCameraFormat, useCameraPermission, useFrameProcessor } from "react-native-vision-camera"
+import { Camera, runAsync, useCameraDevice, useCameraFormat, useCameraPermission, useFrameProcessor, useSkiaFrameProcessor } from "react-native-vision-camera"
 import { OCRFrame, scanOCR } from "@ismaelmoreiraa/vision-camera-ocr";
 import { Worklets } from "react-native-worklets-core";
+import { Skia } from "@shopify/react-native-skia";
 import Styles from "../../utils/Styles";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
@@ -26,8 +27,10 @@ function OCRCamera(): React.JSX.Element {
 
   const frameProcessor = useFrameProcessor((frame) => {
     'worklet';
+    //console.log(frame.orientation);
+    //console.log(device?.sensorOrientation, frame.orientation);
     runAsync(frame, () => {
-      'worklet'
+      'worklet';
       const data = scanOCR(frame);
       if(data.result.text !== OCRText) {
         console.log(data.result.text);
