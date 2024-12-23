@@ -13,4 +13,11 @@ declare interface ServerDispatchAction {
   connectionStatus: ConnectionStatus
 }
 
-export { ConnectionStatus, ServerInfo, ServerDispatchAction };
+type AreaSelectionResult = {
+  width: number,
+  height: number,
+  x0: number,
+  y0: number
+}
+
+export { ConnectionStatus, ServerInfo, ServerDispatchAction, AreaSelectionResult };

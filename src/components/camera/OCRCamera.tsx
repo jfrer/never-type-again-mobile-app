@@ -8,8 +8,11 @@ import { useSharedValue, useWorklet, Worklets } from "react-native-worklets-core
 import Styles from "../../utils/Styles";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
-function OCRCamera(): React.JSX.Element {
-  const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
+type OCRCameraProps = {
+  onOCRCallback: (text: string) => void
+}
+
+function OCRCamera({ onOCRCallback }: OCRCameraProps): React.JSX.Element {
   const { hasPermission, requestPermission } = useCameraPermission();
   const device = useCameraDevice('back');
   const isFocused = useIsFocused();
@@ -20,9 +23,14 @@ function OCRCamera(): React.JSX.Element {
     { fps: 60 }
   ]);
   const [OCRText, setOCRText] = useState('');
+
   const onOCRResult = Worklets.createRunOnJS((ocrFrame: OCRFrame) => {
     setOCRText(ocrFrame.result.text);
   });
+
+  useEffect(() => {
+    onOCRCallback(OCRText);
+  }, [OCRText])
 
   //from here till the commented out frame processor: heavy workaround for broken runAsync function in production, credits: https://github.com/luicfrr/react-native-vision-camera-face-detector/blob/4d3629e426feadbdb9e223b025b9cfd7acc60af6/src/Camera.tsx#L136-L143
   type UseWorkletType = (
@@ -179,16 +187,14 @@ function OCRCamera(): React.JSX.Element {
     <View style={styles.cameraContainer}>{ device ? 
       <>
         <Camera
-          style={styles.camera}
+          style={StyleSheet.absoluteFill}
           frameProcessor={frameProcessor}
           device={device}
           format={format}
           fps={format?.maxFps}
-          photoQualityBalance="speed"
-          video
+          photoQualityBalance={"speed"}   
           isActive={isActive}>
         </Camera>
-        {OCRText ? <Button title="Send" color={Styles.Colors.primary} onPress={() => navigation.push('Send Text', { text: OCRText})}></Button> : <></>}
       </>
     :
       <Text>No device</Text>
