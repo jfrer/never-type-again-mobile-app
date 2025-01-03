@@ -5,14 +5,13 @@ import { Button, Dimensions, StyleSheet, Text, View } from "react-native";
 import { Camera, Frame, FrameInternal, runAsync, useCameraDevice, useCameraFormat, useCameraPermission, useFrameProcessor } from "react-native-vision-camera"
 import { OCRFrame, scanOCR } from "@ismaelmoreiraa/vision-camera-ocr";
 import { useSharedValue, useWorklet, Worklets } from "react-native-worklets-core";
-import Styles from "../../utils/Styles";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 type OCRCameraProps = {
+  shouldScan: boolean
   onOCRCallback: (text: string) => void
 }
 
-function OCRCamera({ onOCRCallback }: OCRCameraProps): React.JSX.Element {
+function OCRCamera({ shouldScan, onOCRCallback }: OCRCameraProps): React.JSX.Element {
   const { hasPermission, requestPermission } = useCameraPermission();
   const device = useCameraDevice('back');
   const isFocused = useIsFocused();
@@ -22,15 +21,15 @@ function OCRCamera({ onOCRCallback }: OCRCameraProps): React.JSX.Element {
     {videoResolution: Dimensions.get('window')},
     { fps: 60 }
   ]);
-  const [OCRText, setOCRText] = useState('');
 
   const onOCRResult = Worklets.createRunOnJS((ocrFrame: OCRFrame) => {
-    setOCRText(ocrFrame.result.text);
+    onOCRCallback(ocrFrame.result.text);
   });
 
+  const hasToScan = useSharedValue(false);
   useEffect(() => {
-    onOCRCallback(OCRText);
-  }, [OCRText])
+    hasToScan.value = shouldScan;
+  }, [shouldScan])
 
   //from here till the commented out frame processor: heavy workaround for broken runAsync function in production, credits: https://github.com/luicfrr/react-native-vision-camera-face-detector/blob/4d3629e426feadbdb9e223b025b9cfd7acc60af6/src/Camera.tsx#L136-L143
   type UseWorkletType = (
@@ -160,7 +159,10 @@ function OCRCamera({ onOCRCallback }: OCRCameraProps): React.JSX.Element {
    */
   const frameProcessor = useFrameProcessor( ( frame ) => {
     'worklet'
-    runAsync( frame )
+    if (hasToScan.value) {
+      if(!isAsyncContextBusy.value) { hasToScan.value = false };
+      runAsync( frame )
+    }
   }, [ runOnAsyncContext ] )
 
   /*
