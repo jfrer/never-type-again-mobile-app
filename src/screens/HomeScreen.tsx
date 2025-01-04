@@ -7,14 +7,14 @@ function HomeScreen(): React.JSX.Element {
     <View
       style={styles.container}
     >
-    <OCRCameraView></OCRCameraView>
+    <OCRCameraView />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1
+    flex: 1,
 
   },
 });

@@ -28,10 +28,10 @@ function FormField({label, defaultText, validationPattern, invalidLabel, allowed
     setText(clearUnallowedChars(newText));
   };
 
-  function validate(text: string): boolean {
-    return validationPattern ? validationPattern.test(text) : true;
+  function validate(textInput: string): boolean {
+    return validationPattern ? validationPattern.test(textInput) : true;
   }
-  
+
   function clearUnallowedChars(input: string): string {
     if(allowedCharsPattern) {
       return input.replace(allowedCharsPattern, '');
@@ -43,7 +43,7 @@ function FormField({label, defaultText, validationPattern, invalidLabel, allowed
     if (isValid) {
       onValidChange(text);
     }
-  }, [isValid, text]);
+  }, [isValid, text, onValidChange]);
 
   return (
     <View style={styles.container}>

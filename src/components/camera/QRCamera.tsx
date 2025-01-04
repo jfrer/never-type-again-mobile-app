@@ -1,28 +1,26 @@
-import { useAppState } from "@react-native-community/hooks";
-import { ParamListBase, useIsFocused, useNavigation } from "@react-navigation/native";
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Dimensions, StyleSheet, Text, View } from "react-native";
-import { Camera, useCameraDevice, useCameraFormat, useCameraPermission, useCodeScanner } from "react-native-vision-camera"
-import Styles from "../../utils/Styles";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { ConnectionStatus } from "../../utils/Types";
-import { useServerDispatch } from "../../utils/ServerContext";
+import { useAppState } from '@react-native-community/hooks';
+import { useIsFocused } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Dimensions, StyleSheet, Text, View } from 'react-native';
+import { Camera, useCameraDevice, useCameraFormat, useCameraPermission, useCodeScanner } from 'react-native-vision-camera';
+import Styles from '../../utils/Styles';
+import { ConnectionStatus } from '../../utils/Types';
+import { useServerDispatch } from '../../utils/ServerContext';
 
 function QRCamera(): React.JSX.Element {
-  const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const { hasPermission, requestPermission } = useCameraPermission();
   const device = useCameraDevice('back');
   const isFocused = useIsFocused();
   const appState = useAppState();
-  const isActive = isFocused && appState === "active";
+  const isActive = isFocused && appState === 'active';
   const format = useCameraFormat(device, [
     {videoResolution: Dimensions.get('window')},
-    { fps: 60 }
+    { fps: 60 },
   ]);
 
   const dispatchServer = useServerDispatch();
   const [loading, setLoading] = useState(false);
-  
+
   async function connect(ipAddress: string, port: string) {
     const serverAddress = 'http://' + ipAddress + ':' + port + '/'; //TODO: https
     setLoading(true);
@@ -46,11 +44,11 @@ function QRCamera(): React.JSX.Element {
     codeTypes: ['qr'],
     onCodeScanned: (codes) => {
       if(codes[0].value && isValidCodeValue(codes[0].value)){
-        const [ip, port] = codes[0].value.split(":");
+        const [ip, port] = codes[0].value.split(':');
         connect(ip, port);
       }
-    }
-  })
+    },
+  });
 
   function isValidCodeValue(codeValue: string) {
     const [ip, port] = codeValue.split(':');
@@ -67,10 +65,10 @@ function QRCamera(): React.JSX.Element {
 
   return(
     <View style={styles.cameraContainer}>
-      { loading ? 
-      <ActivityIndicator size="large" color={Styles.Colors.primary}></ActivityIndicator>
+      { loading ?
+      <ActivityIndicator size="large" color={Styles.Colors.primary} />
       :
-      device ? 
+      device ?
       <>
         <Camera
           style={styles.camera}
@@ -80,25 +78,24 @@ function QRCamera(): React.JSX.Element {
           photoQualityBalance="speed"
           video
           codeScanner={codeScanner}
-          isActive={isActive}>
-        </Camera>
+          isActive={isActive} />
 
       </>
     :
       <Text>No device</Text>
     }</View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   camera: {
     flex: 1,
     width: '100%',
-    height: '100%'
+    height: '100%',
   },
   cameraContainer: {
-    flex: 1
-  }
-})
+    flex: 1,
+  },
+});
 
 export default QRCamera;

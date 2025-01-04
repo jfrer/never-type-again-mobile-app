@@ -1,11 +1,11 @@
-import { useAppState } from "@react-native-community/hooks";
-import { useIsFocused } from "@react-navigation/native";
-import React, { useEffect, useRef } from "react";
-import { Dimensions, StyleSheet, Text, View } from "react-native";
-import { Camera, useCameraDevice, useCameraFormat, useCameraPermission } from "react-native-vision-camera"
-import ImageEditor from "@react-native-community/image-editor";
-import TextRecognition from "@react-native-ml-kit/text-recognition";
-import { AreaSelectionResult } from "../../utils/Types";
+import { useAppState } from '@react-native-community/hooks';
+import { useIsFocused } from '@react-navigation/native';
+import React, { useEffect, useRef } from 'react';
+import { Dimensions, StyleSheet, Text, View } from 'react-native';
+import { Camera, useCameraDevice, useCameraFormat, useCameraPermission } from 'react-native-vision-camera';
+import ImageEditor from '@react-native-community/image-editor';
+import TextRecognition from '@react-native-ml-kit/text-recognition';
+import { AreaSelectionResult } from '../../utils/Types';
 
 type OCRCameraProps = {
   shouldScan: boolean
@@ -18,20 +18,20 @@ function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps):
   const device = useCameraDevice('back');
   const isFocused = useIsFocused();
   const appState = useAppState();
-  const isActive = isFocused && appState === "active";
+  const isActive = isFocused && appState === 'active';
   const format = useCameraFormat(device, [
     {videoResolution: Dimensions.get('window')},
-    { fps: 60 }
+    { fps: 60 },
   ]);
 
   const cameraRef = useRef<Camera>(null);
   async function scanOCR() {
     if (cameraRef.current && selectedArea) {
       const photo = await cameraRef.current.takeSnapshot();
-      
+
       const scaleW = photo.width / selectedArea.screenWidth;
       const scaleH = photo.height / selectedArea.screenHeight;
-      const cropped = await ImageEditor.cropImage("file://" + photo.path, {
+      const cropped = await ImageEditor.cropImage('file://' + photo.path, {
         offset: {
           x: selectedArea.x0 * scaleW,
           y: selectedArea.y0 * scaleH,
@@ -39,14 +39,14 @@ function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps):
         size: {
           width: selectedArea.width * scaleW,
           height: selectedArea.height * scaleH,
-        }
-      })
+        },
+      });
 
       const result = await TextRecognition.recognize(cropped.uri);
       onOCRCallback(result.text);
     }
     else {
-      onOCRCallback("");
+      onOCRCallback('');
     }
   }
   if(shouldScan) {
@@ -60,7 +60,7 @@ function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps):
   }, [hasPermission, requestPermission]);
 
   return(
-    <View style={styles.cameraContainer}>{ device ? 
+    <View style={styles.cameraContainer}>{ device ?
       <>
         <Camera
           ref={cameraRef}
@@ -70,25 +70,24 @@ function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps):
           device={device}
           format={format}
           fps={format?.maxFps}
-          photoQualityBalance={"quality"}   
-          isActive={isActive}>
-        </Camera>
+          photoQualityBalance={'quality'}
+          isActive={isActive} />
       </>
     :
       <Text>No device</Text>
     }</View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   camera: {
     flex: 1,
     width: '100%',
-    height: '100%'
+    height: '100%',
   },
   cameraContainer: {
-    flex: 1
-  }
-})
+    flex: 1,
+  },
+});
 
 export default OCRCamera;

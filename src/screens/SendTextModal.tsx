@@ -1,8 +1,8 @@
-import { StyleSheet, View } from "react-native";
-import SendMsgForm from "../components/SendMsgForm";
+import { StyleSheet, View } from 'react-native';
+import SendMsgForm from '../components/SendMsgForm';
 import { RootStackParamList } from '../navigation/RootStackNavigator';
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { useNavigation } from "@react-navigation/native";
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Send Text'>;
 
@@ -16,9 +16,9 @@ function SendTextModal({ route }: Props ): React.JSX.Element {
   }
   return (
     <View style={styles.container}>
-      <SendMsgForm defaultText={text} onMessageSend={onMessageSend}></SendMsgForm>
+      <SendMsgForm defaultText={text} onMessageSend={onMessageSend} />
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     alignItems: 'center',
     marginHorizontal: 10,
-    marginTop: 10
+    marginTop: 10,
   },
 });
 

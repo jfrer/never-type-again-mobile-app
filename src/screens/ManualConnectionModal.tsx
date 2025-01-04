@@ -13,8 +13,8 @@ function ManualConnectionModal(): React.JSX.Element {
       if (navigation.canGoBack()) {
         navigation.goBack();
       }
-    }
-  }, [server]);
+    };
+  }, [server, navigation]);
   return (
     <View
       style={styles.container}
