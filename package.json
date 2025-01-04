@@ -11,7 +11,6 @@
     "test": "jest"
   },
   "dependencies": {
-    "@ismaelmoreiraa/vision-camera-ocr": "^3.0.1",
     "@react-native-community/hooks": "^3.0.0",
     "@react-native-community/image-editor": "^4.2.1",
     "@react-native-ml-kit/text-recognition": "^1.5.2",
@@ -27,8 +26,7 @@
     "react-native-screens": "^4.1.0",
     "react-native-vector-icons": "^10.2.0",
     "react-native-vision-camera": "^4.6.3",
-    "react-native-worklets-core": "^1.5.0",
-    "vision-camera-resize-plugin": "^3.2.0"
+    "react-native-worklets-core": "^1.5.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

@@ -45,6 +45,9 @@ function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps):
       const result = await TextRecognition.recognize(cropped.uri);
       onOCRCallback(result.text);
     }
+    else {
+      onOCRCallback("");
+    }
   }
   if(shouldScan) {
     scanOCR();
@@ -67,7 +70,7 @@ function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps):
           device={device}
           format={format}
           fps={format?.maxFps}
-          photoQualityBalance={"speed"}   
+          photoQualityBalance={"quality"}   
           isActive={isActive}>
         </Camera>
       </>
