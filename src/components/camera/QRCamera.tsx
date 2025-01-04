@@ -1,9 +1,8 @@
 import { useAppState } from "@react-native-community/hooks";
 import { ParamListBase, useIsFocused, useNavigation } from "@react-navigation/native";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Button, Dimensions, StyleSheet, Text, View } from "react-native";
-import { Camera, runAsync, useCameraDevice, useCameraFormat, useCameraPermission, useCodeScanner } from "react-native-vision-camera"
-import { Worklets } from "react-native-worklets-core";
+import { ActivityIndicator, Dimensions, StyleSheet, Text, View } from "react-native";
+import { Camera, useCameraDevice, useCameraFormat, useCameraPermission, useCodeScanner } from "react-native-vision-camera"
 import Styles from "../../utils/Styles";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { ConnectionStatus } from "../../utils/Types";

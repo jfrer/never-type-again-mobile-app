@@ -17,7 +17,9 @@ type AreaSelectionResult = {
   width: number,
   height: number,
   x0: number,
-  y0: number
+  y0: number,
+  screenWidth: number,
+  screenHeight: number,
 }
 
 export { ConnectionStatus, ServerInfo, ServerDispatchAction, AreaSelectionResult };

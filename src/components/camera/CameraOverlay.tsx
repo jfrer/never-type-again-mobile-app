@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Canvas, Circle, Fill, Path, Points, SkPoint, vec } from "@shopify/react-native-skia";
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, useDerivedValue, SharedValue, clamp, useAnimatedReaction, runOnJS } from "react-native-reanimated";
+import { Canvas, Circle, Points, SkPoint, vec } from "@shopify/react-native-skia";
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, useDerivedValue, clamp, useAnimatedReaction, runOnJS } from "react-native-reanimated";
 import { GestureDetector, Gesture } from "react-native-gesture-handler";
 import Styles from "../../utils/Styles";
 import { AreaSelectionResult } from "../../utils/Types";
@@ -14,7 +14,7 @@ type CameraOverlayProps = {
 
 function CameraOverlay({ onSelectionResult }: CameraOverlayProps): React.JSX.Element {
   const [screenDims, setScreenDims] = useState({width: 0, height: 0});
-  const [selectionResult, setSelectionResult] = useState<AreaSelectionResult>({width: 0, height: 0, x0: 0, y0: 0})
+  const [selectionResult, setSelectionResult] = useState<AreaSelectionResult>({width: 0, height: 0, x0: 0, y0: 0, screenWidth: 0, screenHeight: 0})
   const sharedScreenWidth = useSharedValue<number>(0);
   const sharedScreenHeight = useSharedValue<number>(0);
   const x0 = useSharedValue<number>(0);
@@ -59,7 +59,9 @@ function CameraOverlay({ onSelectionResult }: CameraOverlayProps): React.JSX.Ele
           width: rectDims.value.width, 
           height: rectDims.value.height, 
           x0: x0.value, 
-          y0: y0.value
+          y0: y0.value,
+          screenWidth: screenDims.width,
+          screenHeight: screenDims.height,
         });
     }
   }
