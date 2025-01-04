@@ -36,8 +36,8 @@ function IPAddressForm(): React.JSX.Element {
     <View>
       {loading ?
         <>
-        <Text style={styles.waitingText}>{ "Requesting to connect to" + serverAddress }</Text>
-        <ActivityIndicator size="large" color={Styles.Colors.primary}></ActivityIndicator>
+        <Text style={styles.waitingText}>{ 'Requesting to connect to' + serverAddress }</Text>
+        <ActivityIndicator size="large" color={Styles.Colors.primary} />
         </>
       :
       <>
@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   waitingText: {
-    marginBottom: 20
-  }
+    marginBottom: 20,
+  },
 });
 
 export default IPAddressForm;
