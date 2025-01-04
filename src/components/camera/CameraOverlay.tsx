@@ -57,7 +57,7 @@ function CameraOverlay({ onSelectionResult }: CameraOverlayProps): React.JSX.Ele
       runOnJS(setSelectionResult) 
         ({
           width: rectDims.value.width, 
-          height: rectDims.value.width, 
+          height: rectDims.value.height, 
           x0: x0.value, 
           y0: y0.value
         });

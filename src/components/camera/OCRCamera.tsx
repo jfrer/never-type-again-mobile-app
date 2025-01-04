@@ -5,13 +5,15 @@ import { Button, Dimensions, StyleSheet, Text, View } from "react-native";
 import { Camera, Frame, FrameInternal, runAsync, useCameraDevice, useCameraFormat, useCameraPermission, useFrameProcessor } from "react-native-vision-camera"
 import { OCRFrame, scanOCR } from "@ismaelmoreiraa/vision-camera-ocr";
 import { useSharedValue, useWorklet, Worklets } from "react-native-worklets-core";
+import { AreaSelectionResult } from "../../utils/Types";
 
 type OCRCameraProps = {
   shouldScan: boolean
+  selectedArea: AreaSelectionResult | undefined
   onOCRCallback: (text: string) => void
 }
 
-function OCRCamera({ shouldScan, onOCRCallback }: OCRCameraProps): React.JSX.Element {
+function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps): React.JSX.Element {
   const { hasPermission, requestPermission } = useCameraPermission();
   const device = useCameraDevice('back');
   const isFocused = useIsFocused();
@@ -160,7 +162,9 @@ function OCRCamera({ shouldScan, onOCRCallback }: OCRCameraProps): React.JSX.Ele
   const frameProcessor = useFrameProcessor( ( frame ) => {
     'worklet'
     if (hasToScan.value) {
-      if(!isAsyncContextBusy.value) { hasToScan.value = false };
+      if(!isAsyncContextBusy.value) { 
+        hasToScan.value = false 
+      };
       runAsync( frame )
     }
   }, [ runOnAsyncContext ] )

@@ -21,7 +21,7 @@ function OCRCameraView() {
   }
   return(
     <>
-      <OCRCamera shouldScan={shouldScan} onOCRCallback={onScanResult}></OCRCamera>
+      <OCRCamera shouldScan={shouldScan} selectedArea={selectionResult} onOCRCallback={onScanResult}></OCRCamera>
       <CameraOverlay onSelectionResult={setSelectionResult}></CameraOverlay>
       { shouldScan ? <ActivityIndicator style={StyleSheet.absoluteFill} size='large' color={Styles.Colors.primary}></ActivityIndicator> : <></>}
       <View style={styles.buttonContainer}>
