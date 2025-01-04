@@ -1,6 +1,5 @@
 //import { useNavigation } from '@react-navigation/native';
 import { StyleSheet, View } from 'react-native';
-import IPAddressForm from '../components/IPAddressForm';
 import { useServer } from '../utils/ServerContext';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect } from 'react';
@@ -14,13 +13,13 @@ function ScanQRCodeModal(): React.JSX.Element {
       if (navigation.canGoBack()) {
         navigation.goBack();
       }
-    }
-  }, [server]);
+    };
+  }, [server, navigation]);
   return (
     <View
       style={styles.container}
     >
-    <QRCamera></QRCamera>
+    <QRCamera />
     </View>
   );
 }

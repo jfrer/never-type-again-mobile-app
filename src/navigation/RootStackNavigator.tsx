@@ -7,10 +7,10 @@ import SendTextModal from '../screens/SendTextModal';
 import ScanQRCodeModal from '../screens/ScanQRCodeModal';
 
 export type RootStackParamList = {
-  "Doc Lens": undefined;
-  "Manual Connection": undefined;
-  "Send Text": { text: string };
-  "Connect via QR-Code": undefined
+  'Doc Lens': undefined;
+  'Manual Connection': undefined;
+  'Send Text': { text: string };
+  'Connect via QR-Code': undefined
 };
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();

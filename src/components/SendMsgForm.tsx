@@ -49,7 +49,7 @@ function SendMsgForm({ defaultText, onMessageSend }: Props) {
     </View>
     :
     <View>
-      <ActivityIndicator style={styles.loadingSpinner} size="large" color={Styles.Colors.primary}></ActivityIndicator>
+      <ActivityIndicator style={styles.loadingSpinner} size="large" color={Styles.Colors.primary} />
     </View> }
     </>
   );
@@ -62,11 +62,11 @@ const styles = StyleSheet.create({
   input: {
     minWidth: '80%',
     height: 'auto',
-    padding: 10
+    padding: 10,
   },
   loadingSpinner: {
-    flex: 1
-  }
+    flex: 1,
+  },
 });
 
 export default SendMsgForm;

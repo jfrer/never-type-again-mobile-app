@@ -15,8 +15,8 @@ function SettingsScreen(): React.JSX.Element {
     <View style={styles.container}>
       <Text style={styles.text}>Status: { server.connected ? 'Connected to ' + server.serverAddress : 'Not connected'}</Text>
       <Button title="Connect manually" color={Styles.Colors.primary} onPress={() => navigation.navigate('Manual Connection')} />
-      <Button title="Connect via QR-Code" color={Styles.Colors.primary} onPress={() => navigation.navigate('Connect via QR-Code')}></Button>
-      <Button disabled={!server.connected} title="Disconnect" color={Styles.Colors.secondary} onPress={()=> onDisconnectClick()}></Button>
+      <Button title="Connect via QR-Code" color={Styles.Colors.primary} onPress={() => navigation.navigate('Connect via QR-Code')} />
+      <Button disabled={!server.connected} title="Disconnect" color={Styles.Colors.secondary} onPress={()=> onDisconnectClick()} />
     </View>
   );
 }
@@ -24,11 +24,11 @@ function SettingsScreen(): React.JSX.Element {
 const styles = StyleSheet.create({
   container: {
     padding: 10,
-    gap: 10
+    gap: 10,
   },
   text: {
 
-  }
-})
+  },
+});
 
 export default SettingsScreen;
