@@ -1,6 +1,6 @@
 import { useAppState } from '@react-native-community/hooks';
 import { useIsFocused } from '@react-navigation/native';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Dimensions, StyleSheet, Text, View } from 'react-native';
 import { Camera, useCameraDevice, useCameraFormat, useCameraPermission } from 'react-native-vision-camera';
 import ImageEditor from '@react-native-community/image-editor';
@@ -15,16 +15,19 @@ type OCRCameraProps = {
 
 function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps): React.JSX.Element {
   const { hasPermission, requestPermission } = useCameraPermission();
+  const [ isInitialized, setIsInitialized ] = useState(false);
   const device = useCameraDevice('back');
   const isFocused = useIsFocused();
   const appState = useAppState();
   const isActive = isFocused && appState === 'active';
   const format = useCameraFormat(device, [
-    {videoResolution: Dimensions.get('window')},
+    { photoResolution: 'max' },
+    { videoResolution: Dimensions.get('window') },
     { fps: 60 },
   ]);
 
   const cameraRef = useRef<Camera>(null);
+
   async function scanOCR() {
     if (cameraRef.current && selectedArea) {
       const photo = await cameraRef.current.takeSnapshot();
@@ -60,7 +63,8 @@ function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps):
   }, [hasPermission, requestPermission]);
 
   return(
-    <View style={styles.cameraContainer}>{ device ?
+    <View style={styles.cameraContainer}>{
+      device ?
       <>
         <Camera
           ref={cameraRef}
@@ -71,10 +75,13 @@ function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps):
           format={format}
           fps={format?.maxFps}
           photoQualityBalance={'quality'}
-          isActive={isActive} />
+          isActive={isActive && isInitialized}
+          onInitialized={ () => {
+            setIsInitialized(true);
+          }}/>
       </>
     :
-      <Text>No device</Text>
+      <Text>No camera device found.</Text>
     }</View>
   );
 }

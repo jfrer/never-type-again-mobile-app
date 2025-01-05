@@ -11,16 +11,18 @@ type TabBarProps = {
     name: string,
     component: () => React.JSX.Element,
     iconName: string,
-  }[]
+  }[],
+  initialRouteName: string,
 }
 
-function TabBar({screens}: TabBarProps) {
+function TabBar({screens, initialRouteName}: TabBarProps) {
   return (
     <Tab.Navigator
       screenOptions={{
         tabBarButton: (props) => TabBarButton({...props}),
         animation: 'shift',
-    }}>
+    }}
+    initialRouteName={initialRouteName}>
     { screens.map(screen => {
       return(
         <Tab.Screen

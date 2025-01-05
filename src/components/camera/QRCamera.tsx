@@ -9,6 +9,7 @@ import { useServerDispatch } from '../../utils/ServerContext';
 
 function QRCamera(): React.JSX.Element {
   const { hasPermission, requestPermission } = useCameraPermission();
+  const [ isInitialized, setIsInitialized ] = useState(false);
   const device = useCameraDevice('back');
   const isFocused = useIsFocused();
   const appState = useAppState();
@@ -78,7 +79,10 @@ function QRCamera(): React.JSX.Element {
           photoQualityBalance="speed"
           video
           codeScanner={codeScanner}
-          isActive={isActive} />
+          isActive={isActive && isInitialized}
+          onInitialized={ () => {
+            setIsInitialized(true);
+          }}/>
 
       </>
     :

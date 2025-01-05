@@ -35,7 +35,9 @@ function MainTabBar() {
     <TabBar screens={
       [{name: 'Home', component: HomeScreen, iconName: 'home'},
        {name: 'Settings', component: SettingsScreen, iconName: 'settings'},
-      ]} />
+      ]}
+      initialRouteName="Settings"
+    />
   );
 }
 
