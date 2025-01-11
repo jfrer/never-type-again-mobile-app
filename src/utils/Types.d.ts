@@ -1,3 +1,6 @@
+import { TextRecognitionResult } from '@react-native-ml-kit/text-recognition';
+import { PhotoFile } from 'react-native-vision-camera';
+
 declare interface ConnectionStatus {
   serverAddress: string
   ok: boolean
@@ -22,4 +25,28 @@ type AreaSelectionResult = {
   screenHeight: number,
 }
 
-export { ConnectionStatus, ServerInfo, ServerDispatchAction, AreaSelectionResult };
+/**
+ * All values should be in [0, 1]
+ */
+type AreaSelectionNormalized = {
+  widthFactor: number,
+  heightFactor: number,
+  left: number,
+  top: number,
+}
+
+type OCRState = {
+  ocrResult?: OCRResult
+}
+
+type OCRResult = {
+  photo: PhotoFile,
+  result: TextRecognitionResult
+}
+
+type OCRDispatchAction = {
+  type: 'set' | 'unset',
+  ocrResult?: OCRResult
+}
+
+export { ConnectionStatus, ServerInfo, ServerDispatchAction, AreaSelectionResult, AreaSelectionNormalized, OCRState, OCRResult, OCRDispatchAction };

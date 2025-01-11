@@ -4,17 +4,23 @@ import { Canvas, Circle, Points, SkPoint, vec } from '@shopify/react-native-skia
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, useDerivedValue, clamp, useAnimatedReaction, runOnJS } from 'react-native-reanimated';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import Styles from '../../utils/Styles';
-import { AreaSelectionResult } from '../../utils/Types';
+import { AreaSelectionNormalized, AreaSelectionResult } from '../../utils/Types';
+import BoundingBoxes from './BoundingBoxes';
+import { useOCRResult } from '../../utils/OCRScanContext';
+import { TextLine } from '@react-native-ml-kit/text-recognition';
 
 const cornerPointRadius = 15;
 
 type CameraOverlayProps = {
-  onSelectionResult: (selectionResult: AreaSelectionResult) => void
+  initialSelectionNormalized?: AreaSelectionNormalized,
+  onSelectionResult: (selectionResult: TextLine[][]) => void
 }
 
-function CameraOverlay({ onSelectionResult }: CameraOverlayProps): React.JSX.Element {
+function CameraOverlay({ initialSelectionNormalized, onSelectionResult }: CameraOverlayProps): React.JSX.Element {
   const [screenDims, setScreenDims] = useState({width: 0, height: 0});
+  const [selectedOCRResult, setSelectedOCRResult] = useState<TextLine[][]>([]);
   const [selectionResult, setSelectionResult] = useState<AreaSelectionResult>({width: 0, height: 0, x0: 0, y0: 0, screenWidth: 0, screenHeight: 0});
+  const { ocrResult } = useOCRResult();
   const sharedScreenWidth = useSharedValue<number>(0);
   const sharedScreenHeight = useSharedValue<number>(0);
   const x0 = useSharedValue<number>(0);
@@ -67,23 +73,29 @@ function CameraOverlay({ onSelectionResult }: CameraOverlayProps): React.JSX.Ele
   );
 
   useEffect(() => {
-    onSelectionResult(selectionResult);
-  }, [selectionResult, onSelectionResult]);
+    onSelectionResult(selectedOCRResult);
+  }, [selectedOCRResult, onSelectionResult]);
 
   useEffect(() => {
-    const topLeft = {x: screenDims.width / 8, y: screenDims.height / 3};
+    const rectFactors: AreaSelectionNormalized = initialSelectionNormalized ?? {
+      widthFactor: 3 / 4,
+      heightFactor: 1 / 3,
+      left: 1 / 8,
+      top: 1 / 3,
+    };
+    const topLeft = {x: screenDims.width * rectFactors.left, y: screenDims.height * rectFactors.top};
     //set coords
     x0.set(topLeft.x);
     y0.set(topLeft.y);
-    x1.set(topLeft.x + screenDims.width * (3 / 4));
+    x1.set(topLeft.x + screenDims.width * rectFactors.widthFactor);
     y1.set(topLeft.y);
-    x2.set(topLeft.x + screenDims.width * (3 / 4));
-    y2.set(topLeft.y + screenDims.height / 3);
+    x2.set(topLeft.x + screenDims.width * rectFactors.widthFactor);
+    y2.set(topLeft.y + screenDims.height * rectFactors.heightFactor);
     x3.set(topLeft.x);
-    y3.set(topLeft.y + screenDims.height / 3);
+    y3.set(topLeft.y + screenDims.height * rectFactors.heightFactor);
     sharedScreenWidth.set(screenDims.width);
     sharedScreenHeight.set(screenDims.height);
-  }, [screenDims]);
+  }, [screenDims, initialSelectionNormalized]);
 
   const clampX = (value: number) => {
     'worklet';
@@ -192,6 +204,7 @@ function CameraOverlay({ onSelectionResult }: CameraOverlayProps): React.JSX.Ele
         }}
         style={styles.canvas}
         opaque>
+        <BoundingBoxes ocrResult={ocrResult} screenDims={screenDims} selectionResult={selectionResult} onSelection={setSelectedOCRResult} />
         <Points
           points={points}
           mode="polygon"

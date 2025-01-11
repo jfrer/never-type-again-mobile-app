@@ -1,27 +1,30 @@
 import React, { useState } from 'react';
 import OCRCamera from './OCRCamera';
-import CameraOverlay from './CameraOverlay';
 import { ActivityIndicator, Button, StyleSheet, View } from 'react-native';
 import Styles from '../../utils/Styles';
 import { ParamListBase, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { AreaSelectionResult } from '../../utils/Types';
+import { useOCRResultDispatch } from '../../utils/OCRScanContext';
+import { OCRState } from '../../utils/Types';
 
 function OCRCameraView() {
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
-  const [selectionResult, setSelectionResult] = useState<AreaSelectionResult>();
+  const OCRDispatch = useOCRResultDispatch();
   const [shouldScan, setShouldScan] = useState<boolean>(false);
 
-  function onScanResult (ocrText: string) {
+  function onScanResult ({ocrResult}: OCRState) {
     if(shouldScan) {
       setShouldScan(false);
-      navigation.push('Send Text', { text: ocrText});
+      //navigation.push('Send Text', { text: ocrText});
+      OCRDispatch({ type: 'set', ocrResult });
+      if (ocrResult) {
+        navigation.push('Select the Text Area');
+      }
     }
   }
   return(
     <>
-      <OCRCamera shouldScan={shouldScan} selectedArea={selectionResult} onOCRCallback={onScanResult} />
-      <CameraOverlay onSelectionResult={setSelectionResult} />
+      <OCRCamera shouldScan={shouldScan} onOCRCallback={onScanResult} />
       { shouldScan ? <ActivityIndicator style={StyleSheet.absoluteFill} size="large" color={Styles.Colors.primary} /> : <></>}
       <View style={styles.buttonContainer}>
         <Button disabled={shouldScan} title="Scan" color={Styles.Colors.primary} onPress={() => setShouldScan(true)} />
