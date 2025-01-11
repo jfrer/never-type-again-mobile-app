@@ -1,55 +1,42 @@
 import { useAppState } from '@react-native-community/hooks';
 import { useIsFocused } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
-import { Dimensions, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Camera, useCameraDevice, useCameraFormat, useCameraPermission } from 'react-native-vision-camera';
-import ImageEditor from '@react-native-community/image-editor';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
-import { AreaSelectionResult } from '../../utils/Types';
+import { OCRState } from '../../utils/Types';
 
 type OCRCameraProps = {
   shouldScan: boolean
-  selectedArea: AreaSelectionResult | undefined
-  onOCRCallback: (text: string) => void
+  onOCRCallback: (ocrState: OCRState) => void
 }
 
-function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps): React.JSX.Element {
+function OCRCamera({ shouldScan, onOCRCallback }: OCRCameraProps): React.JSX.Element {
   const { hasPermission, requestPermission } = useCameraPermission();
   const [ isInitialized, setIsInitialized ] = useState(false);
   const device = useCameraDevice('back');
   const isFocused = useIsFocused();
   const appState = useAppState();
   const isActive = isFocused && appState === 'active';
+  const { height, width } = useWindowDimensions();
   const format = useCameraFormat(device, [
+    { photoAspectRatio: height / width },
     { photoResolution: 'max' },
-    { videoResolution: Dimensions.get('window') },
-    { fps: 60 },
+    { videoResolution: 'max' },
+    { videoAspectRatio: height / width},
   ]);
 
   const cameraRef = useRef<Camera>(null);
 
   async function scanOCR() {
-    if (cameraRef.current && selectedArea) {
-      const photo = await cameraRef.current.takeSnapshot();
-
-      const scaleW = photo.width / selectedArea.screenWidth;
-      const scaleH = photo.height / selectedArea.screenHeight;
-      const cropped = await ImageEditor.cropImage('file://' + photo.path, {
-        offset: {
-          x: selectedArea.x0 * scaleW,
-          y: selectedArea.y0 * scaleH,
-        },
-        size: {
-          width: selectedArea.width * scaleW,
-          height: selectedArea.height * scaleH,
-        },
-      });
-
-      const result = await TextRecognition.recognize(cropped.uri);
-      onOCRCallback(result.text);
+    if (cameraRef.current) {
+      const photo = await cameraRef.current.takePhoto();
+      const imageURI = photo.path.startsWith('file://') ? photo.path : 'file://' + photo.path;
+      const result = await TextRecognition.recognize(imageURI);
+      onOCRCallback({ ocrResult: { photo, result }});
     }
     else {
-      onOCRCallback('');
+      onOCRCallback({ ocrResult: undefined });
     }
   }
   if(shouldScan) {
@@ -73,9 +60,9 @@ function OCRCamera({ shouldScan, selectedArea, onOCRCallback }: OCRCameraProps):
           video
           device={device}
           format={format}
-          fps={format?.maxFps}
           photoQualityBalance={'quality'}
           isActive={isActive && isInitialized}
+          outputOrientation="preview"
           onInitialized={ () => {
             setIsInitialized(true);
           }}/>

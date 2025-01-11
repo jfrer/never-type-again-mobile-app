@@ -1,0 +1,166 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import CameraOverlay from '../components/camera/CameraOverlay';
+import { AreaSelectionNormalized, OCRResult } from '../utils/Types';
+import { useOCRResult } from '../utils/OCRScanContext';
+import { CornerPoints, TextBlock, TextLine } from '@react-native-ml-kit/text-recognition';
+import { View, Image, StyleSheet, Button } from 'react-native';
+import Styles from '../utils/Styles';
+import { ParamListBase, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { PhotoFile } from 'react-native-vision-camera';
+
+function SelectTextAreaModal (): React.JSX.Element {
+  const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
+  const [selectionResult, setSelectionResult] = useState<TextLine[][]>();
+  const [controlledSelection, setControlledSelection] = useState<AreaSelectionNormalized>();
+  const [viewSize, setViewSize] = useState({width: 0, height: 0});
+  const [imageContainerSizePos, setImageContainerSizePos] = useState({ width: 0, height: 0, left: 0, top: 0});
+  const { ocrResult } = useOCRResult();
+
+  function getLargestBlock({ result }: OCRResult): TextBlock | undefined {
+    const blocks = result.blocks;
+    let largestBlock: TextBlock | undefined;
+    if (blocks.length > 0) {
+      largestBlock = blocks[0];
+      for (let i = 1; i < blocks.length; i++) {
+        const largestSize = (largestBlock.frame?.height ?? 0) * (largestBlock.frame?.height ?? 0);
+        const currentSize = (blocks[i].frame?.height ?? 0) * (blocks[i].frame?.height ?? 0);
+        if (currentSize > largestSize) {
+          largestBlock = blocks[i];
+        }
+      }
+    }
+    return largestBlock;
+  }
+
+  const getSelectedText = useMemo((): string => {
+    if(!selectionResult) {
+      return '';
+    }
+    return selectionResult.reduce((text, currBlock) => {
+      if(text.length > 0) {
+        text += '\n';
+      }
+
+      text += currBlock.reduce((textBlock, currLine) => {
+        if (textBlock.length > 0) {
+          textBlock += ' ';
+        }
+        return textBlock + currLine.text;
+      }, '' as string);
+
+      return text;
+    }, '' as string);
+  }, [selectionResult]);
+
+  function getPhotoWidthHeight(photo: PhotoFile) {
+    let { width, height, orientation } = photo;
+    if (width > height && orientation.startsWith('portrait')) {
+      [width, height] = [height, width];
+    }
+    return { width, height };
+  }
+
+  useEffect(() => {
+    if(ocrResult) {
+      const calculateLargestSelctionArea = (cornerPoints: CornerPoints) => {
+        let xMin = Number.POSITIVE_INFINITY;
+        let xMax = Number.NEGATIVE_INFINITY;
+        let yMin = Number.POSITIVE_INFINITY;
+        let yMax = Number.NEGATIVE_INFINITY;
+        for (let i = 0; i < cornerPoints.length; i++) {
+          const { x, y} = cornerPoints[i];
+          xMin = Math.min(xMin, x);
+          xMax = Math.max(xMax, x);
+          yMin = Math.min(yMin, y);
+          yMax = Math.max(yMax, y);
+        }
+        return {left: xMin, top: yMin, width: xMax - xMin, height: yMax - yMin};
+      };
+
+      const largestBlock = getLargestBlock(ocrResult);
+      if (largestBlock?.frame && largestBlock.cornerPoints && largestBlock.cornerPoints.length > 0 && ocrResult) {
+        const largestArea = calculateLargestSelctionArea(largestBlock.cornerPoints);
+        const { width, height } = getPhotoWidthHeight(ocrResult.photo);
+        setControlledSelection({
+          widthFactor: largestArea.width / width,
+          heightFactor: largestArea.height / height,
+          left: largestArea.left / width,
+          top: largestArea.top / height,
+        });
+      }
+    }
+  }, [ocrResult]);
+
+  useEffect(() => {
+    if(ocrResult) {
+      const { width, height } = getPhotoWidthHeight(ocrResult.photo);
+      if (width / height > viewSize.width / viewSize.height) {
+        setImageContainerSizePos({
+          width: viewSize.width,
+          height: viewSize.width * (height / width),
+          left: 0,
+          top: (viewSize.height - viewSize.width * (height / width)) / 2,
+        });
+      }
+      else {
+        setImageContainerSizePos({
+          width: viewSize.height * (width / height),
+          height: viewSize.height,
+          left: (viewSize.width - viewSize.height * (width / height)) / 2,
+          top: 0,
+        });
+      }
+    }
+  }, [ocrResult, viewSize]);
+
+  return (
+    <View style={styles.container}
+      onLayout={(event) => {
+        setViewSize(event.nativeEvent.layout);
+    }}>
+      <Image
+        style={styles.image}
+        source={{
+          uri: 'file://' + ocrResult?.photo.path,
+        }}
+      />
+      {
+      ocrResult && ocrResult.result.text.length > 0 ?
+        <View style={{
+          position: 'absolute',
+          width: imageContainerSizePos.width,
+          height: imageContainerSizePos.height,
+          left: imageContainerSizePos.left,
+          top: imageContainerSizePos.top,
+          }}
+          >
+          <CameraOverlay initialSelectionNormalized={controlledSelection} onSelectionResult={setSelectionResult} />
+        </View>
+        :
+        <></>
+      }
+      <View style={styles.buttonContainer}>
+        <Button title="View Text & Edit" color={Styles.Colors.primary} onPress={() => navigation.push('Send Text', { text: getSelectedText})}/>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  image: {
+    flex: 1,
+    resizeMode: 'contain',
+  },
+  buttonContainer: {
+    position: 'absolute',
+    bottom: 30,
+    width: 150,
+    alignSelf: 'center',
+  },
+});
+
+export default SelectTextAreaModal;

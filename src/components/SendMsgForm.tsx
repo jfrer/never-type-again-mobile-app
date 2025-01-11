@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Text, Button, StyleSheet, View, ActivityIndicator } from 'react-native';
+import { Text, Button, StyleSheet, View, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
 import { useServer } from '../utils/ServerContext';
 import FormField from './base/FormField';
 import Styles from '../utils/Styles';
 import React from 'react';
+import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
 
 type Props = {
   defaultText: string
@@ -39,14 +40,16 @@ function SendMsgForm({ defaultText, onMessageSend }: Props) {
   }
   return (
     <>{ !loading ?
-      <View>
-        <Text>Status: { server.connected ? 'connected' : 'not connected'}</Text>
-        <View style={styles.formFieldView}>
-          <FormField inputStyles={styles.input} key={formFieldResetter + ''} multiline={true} numberOfLines={20} label="Edit the text:" onValidChange={setMessage} defaultText={defaultText}/>
-        </View>
+      <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <Text>Status: { server.connected ? 'connected' : 'not connected'}</Text>
+          <View style={styles.formFieldView}>
+            <FormField inputStyles={styles.input} key={formFieldResetter + ''} multiline={true} numberOfLines={10} label="Edit the text:" onValidChange={setMessage} defaultText={defaultText}/>
+          </View>
 
-        <Button title="Send" color={Styles.Colors.primary} disabled={!message || !server.connected } onPress={sendMessage} />
-    </View>
+          <Button title="Send" color={Styles.Colors.primary} disabled={!message || !server.connected } onPress={sendMessage} />
+        </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
     :
     <View>
       <ActivityIndicator style={styles.loadingSpinner} size="large" color={Styles.Colors.primary} />
@@ -56,6 +59,9 @@ function SendMsgForm({ defaultText, onMessageSend }: Props) {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
   formFieldView : {
     marginBottom: 10,
   },
