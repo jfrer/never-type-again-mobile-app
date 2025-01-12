@@ -4,6 +4,8 @@ import RootStackNavigator from './navigation/RootStackNavigator';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { OCRContextProvider } from './utils/OCRScanContext';
 import { ServerContextProvider } from './utils/ServerContext';
+import ContextStorage from './utils/ContextStorage';
+
 
 function App(): React.JSX.Element {
   return (
@@ -11,7 +13,9 @@ function App(): React.JSX.Element {
       <NavigationContainer>
         <ServerContextProvider>
           <OCRContextProvider>
-            <RootStackNavigator/>
+            <ContextStorage>
+              <RootStackNavigator/>
+            </ContextStorage>
           </OCRContextProvider>
         </ServerContextProvider>
       </NavigationContainer>
