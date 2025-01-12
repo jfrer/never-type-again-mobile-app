@@ -1,18 +1,16 @@
 import { StyleSheet, View } from 'react-native';
 import SendMsgForm from '../components/SendMsgForm';
 import { RootStackParamList } from '../navigation/RootStackNavigator';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ParamListBase, useNavigation } from '@react-navigation/native';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Send Text'>;
 
 function SendTextModal({ route }: Props ): React.JSX.Element {
   const { text } = route.params;
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   function onMessageSend() {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    }
+    navigation.pop(2);
   }
   return (
     <View style={styles.container}>
