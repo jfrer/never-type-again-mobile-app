@@ -30,7 +30,7 @@ function QRCamera(): React.JSX.Element {
     setAbortController(_abortController);
     setLoading(true);
     navigation.setOptions({
-      headerBackVisible: false
+      headerBackVisible: false,
     });
     await login(serverAddress, dispatchServer, _abortController);
     setLoading(false);

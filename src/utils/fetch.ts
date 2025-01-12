@@ -1,4 +1,4 @@
-import { ConnectionStatus, ServerDispatchAction, ServerInfo } from "./Types";
+import { ConnectionStatus, ServerDispatchAction, ServerInfo } from './Types';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
@@ -6,7 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  */
 export async function login(serverAddress: string, serverDispatch: React.Dispatch<ServerDispatchAction>, abortController?: AbortController) {
   const serverInfo = await setConnect(serverAddress, serverDispatch, abortController);
-  console.log("Setting state", serverInfo?.serverAddress);
+  console.log('Setting state', serverInfo?.serverAddress);
   if(serverInfo) {
     AsyncStorage.setItem('serverAddress', serverInfo.serverAddress);
   }
@@ -32,7 +32,7 @@ export async function setConnect(serverAddress: string, serverDispatch: React.Di
     console.log('Error:', e);
     if(e.name === 'AbortError') {
       //if aborted, do not set state!
-      return 
+      return;
     }
     return setState({serverAddress: '', ok: false}, serverDispatch);
   }
@@ -58,7 +58,7 @@ export async function sendText(message: string, server: ServerInfo, serverDispat
     }
   }
   catch (error: any) {
-    console.log("Error:", error);
+    console.log('Error:', error);
   }
 }
 
@@ -69,5 +69,5 @@ function setState(connectionStatus: ConnectionStatus, serverDispatch: React.Disp
   else {
     serverDispatch({type: 'connect', connectionStatus});
   }
-  return {serverAddress: connectionStatus.serverAddress, connected: connectionStatus.ok}
+  return {serverAddress: connectionStatus.serverAddress, connected: connectionStatus.ok};
 }

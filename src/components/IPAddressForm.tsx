@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet, Text, View } from 'react-native';
 import FormField from './base/FormField';
 import Styles from '../utils/Styles';
@@ -22,7 +22,7 @@ function IPAddressForm(): React.JSX.Element {
     setAbortController(_abortController);
     setLoading(true);
     navigation.setOptions({
-      headerBackVisible: false
+      headerBackVisible: false,
     });
     await login(serverAddress, dispatchServer, _abortController);
     setLoading(false);
