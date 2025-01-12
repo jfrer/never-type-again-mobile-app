@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Text, Button, StyleSheet, View, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard } from 'react-native';
-import { useServer } from '../utils/ServerContext';
+import { useServer, useServerDispatch } from '../utils/ServerContext';
 import FormField from './base/FormField';
 import Styles from '../utils/Styles';
 import React from 'react';
 import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
+import { sendText } from '../utils/fetch';
 
 type Props = {
   defaultText: string
@@ -14,29 +15,14 @@ function SendMsgForm({ defaultText, onMessageSend }: Props) {
   const [message, setMessage] = useState('');
   const [formFieldResetter, setFormFieldResetter] = useState(true);
   const server = useServer();
+  const serverDispatch = useServerDispatch();
   const [loading, setLoading] = useState(false);
   async function sendMessage() {
-    try {
-      if (server.connected) {
-        setLoading(true);
-        await fetch(server.serverAddress, {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            msg: message,
-          }),
-        });
-        setFormFieldResetter(!formFieldResetter);
-        onMessageSend();
-        setLoading(false);
-      }
-    }
-    catch (error: any) {
-      console.log(error);
-    }
+    setLoading(true);
+    await sendText(message, server, serverDispatch);
+    setFormFieldResetter(!formFieldResetter);
+    onMessageSend();
+    setLoading(false);
   }
   return (
     <>{ !loading ?

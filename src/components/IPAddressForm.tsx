@@ -1,43 +1,54 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Button, StyleSheet, Text, View } from 'react-native';
 import FormField from './base/FormField';
 import Styles from '../utils/Styles';
-import { ConnectionStatus } from '../utils/Types';
 import { useServerDispatch } from '../utils/ServerContext';
 import React from 'react';
+import { login } from '../utils/fetch';
+import { useNavigation } from '@react-navigation/native';
 
 
 function IPAddressForm(): React.JSX.Element {
+  const navigation = useNavigation();
   const [ipAddress, setIpAdress] = useState('');
   const [port, setPort] = useState('');
   const [loading, setLoading] = useState(false);
+  const [abortController, setAbortController] = useState<AbortController>();
   const serverAddress = 'http://' + ipAddress + ':' + port + '/'; //TODO: https
   const dispatchServer = useServerDispatch();
 
   async function onConnectClick() {
+    const _abortController = new AbortController();
+    setAbortController(_abortController);
     setLoading(true);
-    try {
-      console.log('Requesting... ' + serverAddress);
-      const response = await fetch(serverAddress);
-      handleConnection({serverAddress: serverAddress, ok: response.ok});
-    }
-    catch (e: any) {
-      handleConnection({serverAddress: serverAddress, ok: false});
-      console.log('Error:', e);
-    }
-  }
-
-  function handleConnection(connectionStatus: ConnectionStatus) {
-    dispatchServer({type: 'connect', connectionStatus});
+    navigation.setOptions({
+      headerBackVisible: false
+    });
+    await login(serverAddress, dispatchServer, _abortController);
     setLoading(false);
+    if(navigation.canGoBack()) {
+      navigation.goBack();
+    }
   }
+  const abortRequest = useCallback(() => {
+    if(abortController) {
+      abortController.abort();
+      setLoading(false);
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    }
+  }, [abortController, navigation]);
 
   return(
     <View>
       {loading ?
         <>
-        <Text style={styles.waitingText}>{ 'Requesting to connect to' + serverAddress }</Text>
+        <Text style={styles.waitingText}>{ 'Requesting to connect to ' + serverAddress }</Text>
         <ActivityIndicator size="large" color={Styles.Colors.primary} />
+        <View style={styles.buttonView}>
+          <Button title={'Cancel'} color={Styles.Colors.secondary} onPress={() => abortRequest()}/>
+        </View>
         </>
       :
       <>

@@ -5,14 +5,15 @@ import Styles from '../utils/Styles';
 import { useServer, useServerDispatch } from '../utils/ServerContext';
 import { useCameraPermission } from 'react-native-vision-camera';
 import { useEffect } from 'react';
+import { logout } from '../utils/fetch';
 
 function SettingsScreen(): React.JSX.Element {
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const { hasPermission, requestPermission } = useCameraPermission();
   const server = useServer();
   const dispatchServer = useServerDispatch();
-  function onDisconnectClick() {
-    dispatchServer({type: 'disconnect', connectionStatus: {serverAddress: '', ok: false}});
+  async function onDisconnectClick() {
+    await logout(server.serverAddress, dispatchServer);
   }
   useEffect(() => {
     if (!hasPermission) {

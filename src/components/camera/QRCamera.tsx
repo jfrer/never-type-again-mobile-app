@@ -1,15 +1,17 @@
 import { useAppState } from '@react-native-community/hooks';
-import { useIsFocused } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Dimensions, StyleSheet, Text, View } from 'react-native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Button, Dimensions, StyleSheet, Text, View } from 'react-native';
 import { Camera, useCameraDevice, useCameraFormat, useCameraPermission, useCodeScanner } from 'react-native-vision-camera';
 import Styles from '../../utils/Styles';
-import { ConnectionStatus } from '../../utils/Types';
 import { useServerDispatch } from '../../utils/ServerContext';
+import { login } from '../../utils/fetch';
 
 function QRCamera(): React.JSX.Element {
   const { hasPermission, requestPermission } = useCameraPermission();
   const [ isInitialized, setIsInitialized ] = useState(false);
+  const [ abortController, setAbortController ] = useState<AbortController>();
+  const navigation = useNavigation();
   const device = useCameraDevice('back');
   const isFocused = useIsFocused();
   const appState = useAppState();
@@ -24,22 +26,28 @@ function QRCamera(): React.JSX.Element {
 
   async function connect(ipAddress: string, port: string) {
     const serverAddress = 'http://' + ipAddress + ':' + port + '/'; //TODO: https
+    const _abortController = new AbortController();
+    setAbortController(_abortController);
     setLoading(true);
-    try {
-      console.log('Requesting... ' + serverAddress);
-      const response = await fetch(serverAddress);
-      handleConnection({serverAddress: serverAddress, ok: response.ok});
-    }
-    catch (e: any) {
-      handleConnection({serverAddress: serverAddress, ok: false});
-      console.log('Error:', e);
+    navigation.setOptions({
+      headerBackVisible: false
+    });
+    await login(serverAddress, dispatchServer, _abortController);
+    setLoading(false);
+    if(navigation.canGoBack()) {
+      navigation.goBack();
     }
   }
 
-  function handleConnection(connectionStatus: ConnectionStatus) {
-    dispatchServer({type: 'connect', connectionStatus});
-    setLoading(false);
-  }
+  const abortRequest = useCallback(() => {
+    if(abortController) {
+      abortController.abort();
+      setLoading(false);
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    }
+  }, [abortController, navigation]);
 
   const codeScanner = useCodeScanner({
     codeTypes: ['qr'],
@@ -67,7 +75,12 @@ function QRCamera(): React.JSX.Element {
   return(
     <View style={styles.cameraContainer}>
       { loading ?
-      <ActivityIndicator size="large" color={Styles.Colors.primary} />
+      <>
+        <ActivityIndicator size="large" color={Styles.Colors.primary} />
+        <View style={styles.buttonView}>
+          <Button title={'Cancel'} color={Styles.Colors.secondary} onPress={() => abortRequest()}/>
+        </View>
+      </>
       :
       device ?
       <>
@@ -99,6 +112,12 @@ const styles = StyleSheet.create({
   },
   cameraContainer: {
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonView: {
+    marginVertical: 15,
+    alignItems: 'center',
   },
 });
 
