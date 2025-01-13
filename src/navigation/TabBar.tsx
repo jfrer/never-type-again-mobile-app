@@ -22,13 +22,13 @@ function TabBar({screens, initialRouteName}: TabBarProps) {
   const serverInfo = useServer();
   function getBadgeString(): string {
     if (serverInfo.connected && !serverInfo.sessionExpired) {
-      return "\u2713"
+      return '\u2713';
     }
     if (serverInfo.connected && serverInfo.sessionExpired) {
-      return "!"
+      return '!';
     }
     else {
-      return "\u2715"
+      return '\u2715';
     }
   }
   function getBadgeStyle(): StyleProp<TextStyle> {
@@ -36,19 +36,19 @@ function TabBar({screens, initialRouteName}: TabBarProps) {
       return {
         color: 'white',
         backgroundColor: 'green',
-      }
+      };
     }
     if (serverInfo.connected && serverInfo.sessionExpired) {
       return {
         color: 'white',
         backgroundColor: Styles.Colors.secondary,
-      }
+      };
     }
     else {
       return {
         color: 'white',
-        backgroundColor: '#DC3545'
-      }
+        backgroundColor: '#DC3545',
+      };
     }
   }
   return (
@@ -67,7 +67,7 @@ function TabBar({screens, initialRouteName}: TabBarProps) {
               tabBarInactiveTintColor: Styles.Colors.gray,
               headerShown: false,
               tabBarBadge: screen.showBadge ? getBadgeString() : undefined,
-              tabBarBadgeStyle: getBadgeStyle()
+              tabBarBadgeStyle: getBadgeStyle(),
             }
           }
           key={screen.name}

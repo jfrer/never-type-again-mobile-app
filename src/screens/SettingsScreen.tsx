@@ -1,4 +1,4 @@
-import { ActivityIndicator, Button, Pressable, StyleSheet, Text, TouchableHighlight, View } from 'react-native';
+import { ActivityIndicator, Button, StyleSheet, Text, TouchableHighlight, View } from 'react-native';
 import { ParamListBase, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Styles from '../utils/Styles';
@@ -17,7 +17,7 @@ function SettingsScreen(): React.JSX.Element {
   const dispatchServer = useServerDispatch();
   const initialLoading = useContext(InitialLoadContext);
   function getIPandPort() {
-    let [ip, port] = ["", ""];
+    let [ip, port] = ['', ''];
     if(server.serverAddress.length > 0) {
       [ip, port] = server.serverAddress.split('/').slice(-2)[0].split(':');
     }
@@ -37,25 +37,25 @@ function SettingsScreen(): React.JSX.Element {
   }, [hasPermission, requestPermission]);
   return (
     <View style={styles.container}>
-    
+
       <View style={styles.connectionStatus}>
         <Text style={styles.boldText}>Connection: </Text>
           {
             initialLoading ?
-            <ActivityIndicator size='small' color={Styles.Colors.primary}></ActivityIndicator>
+            <ActivityIndicator size="small" color={Styles.Colors.primary} />
             :
-            <Text style={styles.text}>{ server.connected ? `IP: ${ip}, Port: ${port}`: 'Not connected'}</Text>
+            <Text style={styles.text}>{ server.connected ? `IP: ${ip}, Port: ${port}` : 'Not connected'}</Text>
           }
         </View>
       {
-        server.connected && server.sessionExpired 
+        server.connected && server.sessionExpired
         ?
         <>
           <View style={styles.sessionExpiredContainer}>
             <Text style={styles.text}>Your last session has expired! Please check the IP and Port in the settings of your DocLens PC helper. Do they still match?</Text>
             <View style={styles.buttonContainer}>
-            <TouchableHighlight style={[styles.sessionExpiredButton, styles.refreshButton]} onPress={() => onRefresh()}><Icon name='check' size={20} color='white'></Icon></TouchableHighlight>
-            <TouchableHighlight style={[styles.sessionExpiredButton, styles.cancelButton]} onPress={() => onDisconnectClick()}><Icon name='cancel' size={20} color='white'></Icon></TouchableHighlight>
+            <TouchableHighlight style={[styles.sessionExpiredButton, styles.refreshButton]} onPress={() => onRefresh()}><Icon name="check" size={20} color="white" /></TouchableHighlight>
+            <TouchableHighlight style={[styles.sessionExpiredButton, styles.cancelButton]} onPress={() => onDisconnectClick()}><Icon name="cancel" size={20} color="white" /></TouchableHighlight>
             </View>
           </View>
         </>
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
   boldText: {
     fontSize: 16,
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
   connectionStatus: {
     flexDirection: 'row',
@@ -101,14 +101,14 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
   },
   refreshButton: {
-    backgroundColor: Styles.Colors.primary
+    backgroundColor: Styles.Colors.primary,
   },
   cancelButton: {
     backgroundColor: Styles.Colors.secondary,
   },
   buttonContainer: {
-    flexDirection: 'row'
-  }
+    flexDirection: 'row',
+  },
 });
 
 export default SettingsScreen;

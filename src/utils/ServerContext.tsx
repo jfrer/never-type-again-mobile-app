@@ -42,15 +42,15 @@ export function useServerDispatch() {
 function serverInfoReducer(serverInfo: ServerInfo, action: ServerDispatchAction): ServerInfo {
   switch (action.type) {
     case 'connect': {
-      return { 
-        serverAddress: action.connectionStatus.serverAddress, 
+      return {
+        serverAddress: action.connectionStatus.serverAddress,
         sessionID: action.connectionStatus.sessionID,
         connected: action.connectionStatus.connected,
-        sessionExpired: action.connectionStatus.sessionExpired
+        sessionExpired: action.connectionStatus.sessionExpired,
       };
     }
     case 'disconnect': {
-      return { 
+      return {
         serverAddress: serverInfo.serverAddress,
         sessionID: serverInfo.sessionID,
         connected: false,

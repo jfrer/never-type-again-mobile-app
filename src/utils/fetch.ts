@@ -15,16 +15,16 @@ export async function login(serverAddress: string, serverDispatch: React.Dispatc
   if(serverInfo) {
     AsyncStorage.multiSet([
       ['serverAddress', serverInfo.serverAddress],
-      ['sessionID', serverInfo.sessionID]
+      ['sessionID', serverInfo.sessionID],
     ]);
   }
 }
 
 /**
  * Remove connection, wrapper of setDisconnect that stores the state
- * @param serverInfo 
- * @param serverDispatch 
- * @param abortController 
+ * @param serverInfo
+ * @param serverDispatch
+ * @param abortController
  */
 export async function logout(serverInfo: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>, abortController?: AbortController) {
   AsyncStorage.multiRemove(['serverAddress', 'sessionID']);
@@ -32,7 +32,7 @@ export async function logout(serverInfo: ServerInfo, serverDispatch: React.Dispa
 }
 
 /**
- * 
+ *
  * @param serverAddress The address of the server to connect to.
  * @param serverDispatch The state management dispatch for server state.
  * @param sessionID The ID of the session of the server.
@@ -43,9 +43,9 @@ export async function setConnect(serverAddress: string, serverDispatch: React.Di
   try {
     console.log('Requesting... ' + serverAddress + 'login');
     const response = await fetch(serverAddress + 'login', { signal: abortController?.signal});
-    console.log('Got Response!')
+    console.log('Got Response!');
     const data = await response.json();
-    const newSessionID: string | null = data['SessionID'];
+    const newSessionID: string | null = data.SessionID;
     const sessionExpired = !!sessionID && !!newSessionID && (sessionID !== newSessionID); //session is only expired if there was previously a session that doesn't match the new one
     return setState({serverAddress, sessionID: newSessionID ?? '', connected: response.ok, sessionExpired}, serverDispatch);
   }
@@ -65,22 +65,22 @@ export async function setDisconnect({serverAddress, sessionID, sessionExpired }:
   body: JSON.stringify({
         device: DeviceInfo.getDeviceNameSync(),
         sessionID: sessionID,
-      }), 
+      }),
   */
   try {
     if(serverAddress) {
       const response = await fetch(serverAddress + 'logout', {
-        method: 'GET', 
+        method: 'GET',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
         },
 
-        signal: abortController?.signal 
-      })
-      console.log(response.status)
+        signal: abortController?.signal,
+      });
+      console.log(response.status);
     }
-    return newState
+    return newState;
   }
   catch(e: any) {
     console.log('Error:', e);

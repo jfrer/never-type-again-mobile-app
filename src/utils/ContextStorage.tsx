@@ -74,7 +74,7 @@ function ContextStorage({children}: ContextStorageProps): React.JSX.Element {
       await onAppShutdown();
       console.log('Inactive');
     }
-  };
+  }
 
   return (
     <InitialLoadContext.Provider value={loading}>
