@@ -24,7 +24,7 @@ function IPAddressForm(): React.JSX.Element {
     navigation.setOptions({
       headerBackVisible: false,
     });
-    await login(serverAddress, dispatchServer, _abortController);
+    await login(serverAddress, dispatchServer, undefined, _abortController);
     setLoading(false);
     if(navigation.canGoBack()) {
       navigation.goBack();
@@ -55,24 +55,24 @@ function IPAddressForm(): React.JSX.Element {
       <Text style={styles.header}>Manual Connection</Text>
       <View style={styles.formFieldView}>
         <FormField
-          label="Enter IPv4 Address:"
+          label='Enter IPv4 Address:'
           validationPattern={/^(\d{1,3}\.){3}\d{1,3}$/}
-          invalidLabel="Not a valid IPv4 Address!"
+          invalidLabel='Not a valid IPv4 Address!'
           allowedCharsPattern={/[^0-9.]/g}
           maxLength={15}
           onValidChange={setIpAdress}
-          keyboardType="numeric"
+          keyboardType='numeric'
         />
       </View>
       <View style={styles.formFieldView}>
         <FormField
-          label="Enter Port:"
+          label='Enter Port:'
           validationPattern={/^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$/}
-          invalidLabel="Not a valid Port!"
+          invalidLabel='Not a valid Port!'
           allowedCharsPattern={/[^0-9]/g}
           maxLength={5}
           onValidChange={setPort}
-          keyboardType="numeric"
+          keyboardType='numeric'
         />
       </View>
       <View style={styles.buttonView}>

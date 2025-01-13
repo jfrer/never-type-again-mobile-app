@@ -36,8 +36,8 @@ function RootStackNavigator(): React.JSX.Element {
 function MainTabBar() {
   return(
     <TabBar screens={
-      [{name: 'Home', component: HomeScreen, iconName: 'home'},
-       {name: 'Settings', component: SettingsScreen, iconName: 'settings'},
+      [{name: 'Home', component: HomeScreen, iconName: 'home', showBadge: false},
+       {name: 'Settings', component: SettingsScreen, iconName: 'settings', showBadge: true},
       ]}
       initialRouteName="Settings"
     />
