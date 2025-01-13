@@ -44,7 +44,12 @@ function SelectTextAreaModal (): React.JSX.Element {
 
       text += currBlock.reduce((textBlock, currLine) => {
         if (textBlock.length > 0) {
-          textBlock += ' ';
+          if (textBlock[textBlock.length - 1] === '-' && currLine.text.length > 0 && (currLine.text[0] == currLine.text[0].toLowerCase())) {
+            textBlock = textBlock.substring(0, textBlock.length - 1); //slice off '-' and combine words
+          }
+          else {
+            textBlock += ' ';
+          }
         }
         return textBlock + currLine.text;
       }, '' as string);
@@ -63,24 +68,28 @@ function SelectTextAreaModal (): React.JSX.Element {
 
   useEffect(() => {
     if(ocrResult) {
-      const calculateLargestSelctionArea = (cornerPoints: CornerPoints) => {
+      const calculateLargestSelctionArea = (cornerPoints: CornerPoints[]) => {
         let xMin = Number.POSITIVE_INFINITY;
         let xMax = Number.NEGATIVE_INFINITY;
         let yMin = Number.POSITIVE_INFINITY;
         let yMax = Number.NEGATIVE_INFINITY;
         for (let i = 0; i < cornerPoints.length; i++) {
-          const { x, y} = cornerPoints[i];
-          xMin = Math.min(xMin, x);
-          xMax = Math.max(xMax, x);
-          yMin = Math.min(yMin, y);
-          yMax = Math.max(yMax, y);
+          for(let j = 0; j < cornerPoints[i].length; j++) {
+            const { x, y} = cornerPoints[i][j];
+            xMin = Math.min(xMin, x);
+            xMax = Math.max(xMax, x);
+            yMin = Math.min(yMin, y);
+            yMax = Math.max(yMax, y);
+          }
         }
         return {left: xMin, top: yMin, width: xMax - xMin, height: yMax - yMin};
       };
 
       const largestBlock = getLargestBlock(ocrResult);
       if (largestBlock?.frame && largestBlock.cornerPoints && largestBlock.cornerPoints.length > 0 && ocrResult) {
-        const largestArea = calculateLargestSelctionArea(largestBlock.cornerPoints);
+        const largestBlockLineAndBlockCorners = largestBlock.lines.map((line) => line.cornerPoints);
+        largestBlockLineAndBlockCorners.push(largestBlock.cornerPoints);
+        const largestArea = calculateLargestSelctionArea(largestBlockLineAndBlockCorners.filter((cornerPoints) => !!cornerPoints));
         const { width, height } = getPhotoWidthHeight(ocrResult.photo);
         setControlledSelection({
           widthFactor: largestArea.width / width,
