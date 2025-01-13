@@ -50,8 +50,8 @@ function ContextStorage({children}: ContextStorageProps): React.JSX.Element {
         setAbortController(_abortController);
         await setConnect(values[0][1], serverDispatchRef.current, values[1][1] ?? undefined, _abortController);
         setAbortController(undefined);
-        setLoading(false);
       }
+      setLoading(false);
     } catch (e) {
       console.log('Error:', e);
       setLoading(false);
@@ -63,16 +63,13 @@ function ContextStorage({children}: ContextStorageProps): React.JSX.Element {
   }, []);
 
   async function handleAppStateChange (nextAppState: AppStateStatus) {
-    console.log('App State change', appState.current, nextAppState);
     if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
       appState.current = nextAppState;
       await onAppStart();
-      console.log('Active');
     }
     else {
       appState.current = nextAppState;
       await onAppShutdown();
-      console.log('Inactive');
     }
   }
 

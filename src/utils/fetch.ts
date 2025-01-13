@@ -11,7 +11,6 @@ import DeviceInfo from 'react-native-device-info';
  */
 export async function login(serverAddress: string, serverDispatch: React.Dispatch<ServerDispatchAction>, sessionID?: string, abortController?: AbortController) {
   const serverInfo = await setConnect(serverAddress, serverDispatch, undefined, abortController);
-  console.log('Setting state', serverInfo);
   if(serverInfo) {
     AsyncStorage.multiSet([
       ['serverAddress', serverInfo.serverAddress],
@@ -42,12 +41,23 @@ export async function logout(serverInfo: ServerInfo, serverDispatch: React.Dispa
 export async function setConnect(serverAddress: string, serverDispatch: React.Dispatch<ServerDispatchAction>, sessionID?: string, abortController?: AbortController): Promise<ServerInfo | undefined> {
   try {
     console.log('Requesting... ' + serverAddress + 'login');
-    const response = await fetch(serverAddress + 'login', { signal: abortController?.signal});
-    console.log('Got Response!');
+    const response = await fetch(serverAddress + 'login', {
+      method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          sesID: sessionID ?? '',
+          device: DeviceInfo.getDeviceNameSync(),
+        }),
+      signal: abortController?.signal
+    });
     const data = await response.json();
     const newSessionID: string | null = data.SessionID;
     const sessionExpired = !!sessionID && !!newSessionID && (sessionID !== newSessionID); //session is only expired if there was previously a session that doesn't match the new one
-    return setState({serverAddress, sessionID: newSessionID ?? '', connected: response.ok, sessionExpired}, serverDispatch);
+    const responseOK = response.ok || response.status === 401
+    return setState({serverAddress, sessionID: newSessionID ?? sessionID ?? '', connected: responseOK, sessionExpired}, serverDispatch);
   }
   catch (e: any) {
     console.log('Error:', e);
@@ -61,21 +71,18 @@ export async function setConnect(serverAddress: string, serverDispatch: React.Di
 
 export async function setDisconnect({serverAddress, sessionID, sessionExpired }: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>, abortController?: AbortController): Promise<ServerInfo> {
   const newState = setState({serverAddress, sessionID, connected: false, sessionExpired}, serverDispatch);
-  /*
-  body: JSON.stringify({
-        device: DeviceInfo.getDeviceNameSync(),
-        sessionID: sessionID,
-      }),
-  */
   try {
     if(serverAddress) {
       const response = await fetch(serverAddress + 'logout', {
-        method: 'GET',
+        method: 'POST',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
         },
-
+        body: JSON.stringify({
+          sesID: sessionExpired ? '' : sessionID,
+          device: DeviceInfo.getDeviceNameSync(),
+        }),
         signal: abortController?.signal,
       });
       console.log(response.status);
@@ -111,9 +118,8 @@ export async function sendText(message: string, server: ServerInfo, serverDispat
   }
 }
 
-export function refreshSession(serverInfo: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>) {
-  setState({...serverInfo, sessionExpired: false}, serverDispatch);
-  AsyncStorage.setItem('sessionID', serverInfo.sessionID);
+export async function refreshSession(serverInfo: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>) {
+  await login(serverInfo.serverAddress, serverDispatch)
 }
 
 function setState(connectionStatus: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>): ServerInfo {

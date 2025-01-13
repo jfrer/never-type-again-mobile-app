@@ -27,8 +27,8 @@ function SettingsScreen(): React.JSX.Element {
   async function onDisconnectClick() {
     await logout(server, dispatchServer);
   }
-  function onRefresh() {
-    refreshSession(server, dispatchServer);
+  async function onRefresh() {
+    await refreshSession(server, dispatchServer);
   }
   useEffect(() => {
     if (!hasPermission) {
