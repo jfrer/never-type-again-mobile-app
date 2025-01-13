@@ -3,6 +3,8 @@ import TabBarButton from '../components/base/TabBarButton';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import Styles from '../utils/Styles';
 import { IconProps } from 'react-native-vector-icons/Icon';
+import { useServer } from '../utils/ServerContext';
+import { StyleProp, TextStyle } from 'react-native';
 
 const Tab = createBottomTabNavigator();
 
@@ -11,11 +13,44 @@ type TabBarProps = {
     name: string,
     component: () => React.JSX.Element,
     iconName: string,
+    showBadge: boolean,
   }[],
   initialRouteName: string,
 }
 
 function TabBar({screens, initialRouteName}: TabBarProps) {
+  const serverInfo = useServer();
+  function getBadgeString(): string {
+    if (serverInfo.connected && !serverInfo.sessionExpired) {
+      return '\u2713';
+    }
+    if (serverInfo.connected && serverInfo.sessionExpired) {
+      return '!';
+    }
+    else {
+      return '\u2715';
+    }
+  }
+  function getBadgeStyle(): StyleProp<TextStyle> {
+    if (serverInfo.connected && !serverInfo.sessionExpired) {
+      return {
+        color: 'white',
+        backgroundColor: 'green',
+      };
+    }
+    if (serverInfo.connected && serverInfo.sessionExpired) {
+      return {
+        color: 'white',
+        backgroundColor: Styles.Colors.secondary,
+      };
+    }
+    else {
+      return {
+        color: 'white',
+        backgroundColor: '#DC3545',
+      };
+    }
+  }
   return (
     <Tab.Navigator
       screenOptions={{
@@ -31,6 +66,8 @@ function TabBar({screens, initialRouteName}: TabBarProps) {
               tabBarActiveTintColor: Styles.Colors.primary,
               tabBarInactiveTintColor: Styles.Colors.gray,
               headerShown: false,
+              tabBarBadge: screen.showBadge ? getBadgeString() : undefined,
+              tabBarBadgeStyle: getBadgeStyle(),
             }
           }
           key={screen.name}

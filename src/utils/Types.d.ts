@@ -1,19 +1,16 @@
 import { TextRecognitionResult } from '@react-native-ml-kit/text-recognition';
 import { PhotoFile } from 'react-native-vision-camera';
 
-declare interface ConnectionStatus {
-  serverAddress: string
-  ok: boolean
-}
-
 declare interface ServerInfo {
   serverAddress: string,
-  connected: boolean
+  sessionID: string,
+  connected: boolean,
+  sessionExpired: boolean,
 }
 
 declare interface ServerDispatchAction {
   type: 'connect' | 'disconnect'
-  connectionStatus: ConnectionStatus
+  connectionStatus: ServerInfo
 }
 
 type AreaSelectionResult = {
@@ -49,4 +46,4 @@ type OCRDispatchAction = {
   ocrResult?: OCRResult
 }
 
-export { ConnectionStatus, ServerInfo, ServerDispatchAction, AreaSelectionResult, AreaSelectionNormalized, OCRState, OCRResult, OCRDispatchAction };
+export { ServerInfo, ServerDispatchAction, AreaSelectionResult, AreaSelectionNormalized, OCRState, OCRResult, OCRDispatchAction };

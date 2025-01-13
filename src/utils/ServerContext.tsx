@@ -3,7 +3,9 @@ import { ServerDispatchAction, ServerInfo } from './Types';
 
 const initialServerInfo = {
   serverAddress: '',
+  sessionID: '',
   connected: false,
+  sessionExpired: false,
 };
 
 const ServerContext = createContext<ServerInfo>(initialServerInfo);
@@ -40,10 +42,20 @@ export function useServerDispatch() {
 function serverInfoReducer(serverInfo: ServerInfo, action: ServerDispatchAction): ServerInfo {
   switch (action.type) {
     case 'connect': {
-      return { serverAddress: action.connectionStatus.serverAddress, connected: action.connectionStatus.ok};
+      return {
+        serverAddress: action.connectionStatus.serverAddress,
+        sessionID: action.connectionStatus.sessionID,
+        connected: action.connectionStatus.connected,
+        sessionExpired: action.connectionStatus.sessionExpired,
+      };
     }
     case 'disconnect': {
-      return { serverAddress: serverInfo.serverAddress, connected: false};
+      return {
+        serverAddress: serverInfo.serverAddress,
+        sessionID: serverInfo.sessionID,
+        connected: false,
+        sessionExpired: false,
+      };
     }
     default: {
       throw Error('Unknown action: ' + action.type);
