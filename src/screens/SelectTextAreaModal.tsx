@@ -63,7 +63,7 @@ function SelectTextAreaModal (): React.JSX.Element {
    * This function switches the photo metadata for portrait photos, as height should be bigger that width.
    * As this app is portrait only and the camera matches the locked orientation, this is only done for photos in portrait mode.
    * @param photo A photofile representing a photo taken by the Vision Camera.
-   * @returns width, height 
+   * @returns width, height
    */
   function getPhotoWidthHeight(photo: PhotoFile) {
     let { width, height, orientation } = photo;

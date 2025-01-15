@@ -54,12 +54,12 @@ export async function setConnect(serverAddress: string, serverDispatch: React.Di
           sesID: sessionID ?? '',
           device: DeviceInfo.getDeviceNameSync(),
         }),
-      signal: abortController?.signal
+      signal: abortController?.signal,
     });
     const data = await response.json();
     const newSessionID: string | null = data.SessionID;
     const sessionExpired = !!sessionID && !!newSessionID && (sessionID !== newSessionID); //session is only expired if there was previously a session that doesn't match the new one
-    const responseOK = response.ok || response.status === 401
+    const responseOK = response.ok || response.status === 401;
     return setState({serverAddress, sessionID: newSessionID ?? sessionID ?? '', connected: responseOK, sessionExpired}, serverDispatch);
   }
   catch (e: any) {
@@ -108,7 +108,7 @@ export async function setDisconnect({serverAddress, sessionID, sessionExpired }:
 
 /**
  * Send a message to the server if a connection is active.
- * @param message The message to send. 
+ * @param message The message to send.
  * @param server The current server state.
  * @param serverDispatch CURRENTLY UNUSED! The state management dispatch for server state.
  * @param abortController Optional AbortController to abort the fetch request.
@@ -142,7 +142,7 @@ export async function sendText(message: string, serverInfo: ServerInfo, serverDi
  * @param serverDispatch The state management dispatch for server state.
  */
 export async function refreshSession(serverInfo: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>) {
-  await login(serverInfo.serverAddress, serverDispatch)
+  await login(serverInfo.serverAddress, serverDispatch);
 }
 
 /**
