@@ -1,7 +1,7 @@
 import { useAppState } from '@react-native-community/hooks';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation, usePreventRemove } from '@react-navigation/native';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Button, Dimensions, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Button, Dimensions, StyleSheet, Text, View } from 'react-native';
 import { Camera, useCameraDevice, useCameraFormat, useCameraPermission, useCodeScanner } from 'react-native-vision-camera';
 import Styles from '../../utils/Styles';
 import { useServerDispatch } from '../../utils/ServerContext';
@@ -24,30 +24,40 @@ function QRCamera(): React.JSX.Element {
   const dispatchServer = useServerDispatch();
   const [loading, setLoading] = useState(false);
 
+  usePreventRemove(loading, () => {
+    Alert.alert(
+      'Go back?',
+      'The connection request is still loading. Cancel the request and go back to the settings page?',
+      [
+        {
+          text: 'Keep waiting',
+          style: 'cancel',
+          onPress: () => {},
+        },
+        {
+          text: 'Cancel and go back',
+          style: 'destructive',
+          onPress: () => abortRequest(),
+        },
+      ]
+    );
+  });
+
   async function connect(ipAddress: string, port: string) {
+    setLoading(true);
     const serverAddress = 'http://' + ipAddress + ':' + port + '/'; //TODO: https
     const _abortController = new AbortController();
     setAbortController(_abortController);
-    setLoading(true);
-    navigation.setOptions({
-      headerBackVisible: false,
-    });
     await login(serverAddress, dispatchServer, undefined, _abortController);
     setLoading(false);
-    if(navigation.canGoBack()) {
-      navigation.goBack();
-    }
   }
 
   const abortRequest = useCallback(() => {
     if(abortController) {
       abortController.abort();
       setLoading(false);
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
     }
-  }, [abortController, navigation]);
+  }, [abortController]);
 
   const codeScanner = useCodeScanner({
     codeTypes: ['qr'],
@@ -65,6 +75,15 @@ function QRCamera(): React.JSX.Element {
     const portRegExp = /^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$/;
     return ipRegExp.test(ip) && portRegExp.test(port);
   }
+
+  useEffect(() => {
+    //abortController is set => a request was fired
+    if(!loading && abortController) {
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      }
+    }
+  }, [loading, abortController]);
 
   useEffect(() => {
     if (!hasPermission) {

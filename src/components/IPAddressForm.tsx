@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
-import { ActivityIndicator, Button, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Button, StyleSheet, Text, View } from 'react-native';
 import FormField from './base/FormField';
 import Styles from '../utils/Styles';
 import { useServerDispatch } from '../utils/ServerContext';
 import React from 'react';
 import { login } from '../utils/fetch';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, usePreventRemove } from '@react-navigation/native';
 
 
 function IPAddressForm(): React.JSX.Element {
@@ -16,30 +16,47 @@ function IPAddressForm(): React.JSX.Element {
   const [abortController, setAbortController] = useState<AbortController>();
   const serverAddress = 'http://' + ipAddress + ':' + port + '/'; //TODO: https
   const dispatchServer = useServerDispatch();
+  usePreventRemove(loading, () => {
+    Alert.alert(
+      'Go back?',
+      'The connection request is still loading. Cancel the request and go back to the settings page?',
+      [
+        {
+          text: 'Keep waiting',
+          style: 'cancel',
+          onPress: () => {},
+        },
+        {
+          text: 'Cancel and go back',
+          style: 'destructive',
+          onPress: () => abortRequest(),
+        },
+      ]
+    );
+  });
 
   async function onConnectClick() {
+    setLoading(true);
     const _abortController = new AbortController();
     setAbortController(_abortController);
-    setLoading(true);
-    navigation.setOptions({
-      headerBackVisible: false,
-    });
     await login(serverAddress, dispatchServer, undefined, _abortController);
     setLoading(false);
-    if(navigation.canGoBack()) {
-      navigation.goBack();
-    }
   }
   const abortRequest = useCallback(() => {
     if(abortController) {
       abortController.abort();
       setLoading(false);
+    }
+  }, [abortController]);
+
+  useEffect(() => {
+    //abortController is set => a request was fired
+    if(!loading && abortController) {
       if (navigation.canGoBack()) {
         navigation.goBack();
       }
     }
-  }, [abortController, navigation]);
-
+  }, [loading, abortController]);
   return(
     <View>
       {loading ?
