@@ -6,17 +6,24 @@ import Styles from '../utils/Styles';
 import React from 'react';
 import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
 import { sendText } from '../utils/fetch';
+import { useNavigation, usePreventRemove } from '@react-navigation/native';
 
 type Props = {
   defaultText: string
   onMessageSend: () => void
 }
 function SendMsgForm({ defaultText, onMessageSend }: Props) {
+  const navigation = useNavigation();
   const [message, setMessage] = useState('');
   const [formFieldResetter, setFormFieldResetter] = useState(true);
   const server = useServer();
   const serverDispatch = useServerDispatch();
   const [loading, setLoading] = useState(false);
+  //close keyboard before navigating back to avoid wrong view size calculation
+  usePreventRemove(Keyboard.isVisible(), ({ data }) => {
+    Keyboard.dismiss;
+    navigation.dispatch(data.action);
+  });
   async function sendMessage() {
     setLoading(true);
     await sendText(message, server, serverDispatch);
