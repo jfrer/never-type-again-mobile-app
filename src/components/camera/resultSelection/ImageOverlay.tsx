@@ -46,9 +46,15 @@ function ImageOverlay({ initialSelectionNormalized, onSelectionResult }: ImageOv
   });
 
   const rectDims = useDerivedValue(() => {
+    const xMin = Math.min(x0.value, x1.value, x2.value, x3.value);
+    const yMin = Math.min(y0.value, y1.value, y2.value, y3.value);
+    const xMax = Math.max(x0.value, x1.value, x2.value, x3.value);
+    const yMax = Math.max(y0.value, y1.value, y2.value, y3.value);
     return {
-      width: Math.abs(x0.value - x1.value),
-      height: Math.abs(y0.value - y3.value),
+      width: xMax - xMin,
+      height: yMax - yMin,
+      left: xMin,
+      top: yMin,
     };
   });
 
@@ -63,8 +69,8 @@ function ImageOverlay({ initialSelectionNormalized, onSelectionResult }: ImageOv
       runOnJS(setSelectionResult)({
         width: rectDims.value.width,
         height: rectDims.value.height,
-        x0: x0.value,
-        y0: y0.value,
+        x0: rectDims.value.left,
+        y0: rectDims.value.top,
         screenWidth: screenDims.width,
         screenHeight: screenDims.height,
       });
