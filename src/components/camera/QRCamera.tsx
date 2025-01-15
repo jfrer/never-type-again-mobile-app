@@ -83,7 +83,7 @@ function QRCamera(): React.JSX.Element {
         navigation.goBack();
       }
     }
-  }, [loading, abortController]);
+  }, [loading, abortController, navigation]);
 
   useEffect(() => {
     if (!hasPermission) {

@@ -56,7 +56,7 @@ function IPAddressForm(): React.JSX.Element {
         navigation.goBack();
       }
     }
-  }, [loading, abortController]);
+  }, [loading, abortController, navigation]);
   return(
     <View>
       {loading ?

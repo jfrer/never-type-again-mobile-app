@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Canvas, Circle, Points, SkPoint, vec } from '@shopify/react-native-skia';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, useDerivedValue, clamp, useAnimatedReaction, runOnJS } from 'react-native-reanimated';
@@ -63,8 +63,7 @@ function ImageOverlay({ initialSelectionNormalized, onSelectionResult }: ImageOv
   });
   useAnimatedReaction(() => {
     return pressed.value && rectDims.value;
-  },
-  () => {
+  }, () => {
     if (!pressed.value) {
       runOnJS(setSelectionResult)({
         width: rectDims.value.width,
@@ -75,33 +74,30 @@ function ImageOverlay({ initialSelectionNormalized, onSelectionResult }: ImageOv
         screenHeight: screenDims.height,
       });
     }
-  }
-  );
+  });
 
   useEffect(() => {
     onSelectionResult(selectedOCRResult);
   }, [selectedOCRResult, onSelectionResult]);
 
-  useEffect(() => {
+  function initializeRect(screenWidth: number, screenHeight: number) {
     const rectFactors: AreaSelectionNormalized = initialSelectionNormalized ?? {
       widthFactor: 3 / 4,
       heightFactor: 1 / 3,
       left: 1 / 8,
       top: 1 / 3,
     };
-    const topLeft = {x: screenDims.width * rectFactors.left, y: screenDims.height * rectFactors.top};
+    const topLeft = {x: screenWidth * rectFactors.left, y: screenHeight * rectFactors.top};
     //set coords
     x0.set(topLeft.x);
     y0.set(topLeft.y);
-    x1.set(topLeft.x + screenDims.width * rectFactors.widthFactor);
+    x1.set(topLeft.x + screenWidth * rectFactors.widthFactor);
     y1.set(topLeft.y);
-    x2.set(topLeft.x + screenDims.width * rectFactors.widthFactor);
-    y2.set(topLeft.y + screenDims.height * rectFactors.heightFactor);
+    x2.set(topLeft.x + screenWidth * rectFactors.widthFactor);
+    y2.set(topLeft.y + screenHeight * rectFactors.heightFactor);
     x3.set(topLeft.x);
-    y3.set(topLeft.y + screenDims.height * rectFactors.heightFactor);
-    sharedScreenWidth.set(screenDims.width);
-    sharedScreenHeight.set(screenDims.height);
-  }, [screenDims, initialSelectionNormalized]);
+    y3.set(topLeft.y + screenHeight * rectFactors.heightFactor);
+  }
 
   const clampX = (value: number) => {
     'worklet';
@@ -113,69 +109,61 @@ function ImageOverlay({ initialSelectionNormalized, onSelectionResult }: ImageOv
     return clamp(value, 0, sharedScreenHeight.value);
   };
 
-  const gesture0 = useMemo(() => {
-    return Gesture.Pan()
-      .onBegin(() => {
-        pressed0.value = true;
-      })
-      .onChange((e) => {
-        x0.value = clampX(x0.value + e.changeX);
-        y0.value = clampY(y0.value + e.changeY);
-        y1.value = clampY(y1.value + e.changeY);
-        x3.value = clampX(x3.value + e.changeX);
-      })
-      .onFinalize(() => {
-        pressed0.value = false;
-      });
-  }, []);
+  const gesture0 = Gesture.Pan()
+    .onBegin(() => {
+      pressed0.value = true;
+    })
+    .onChange((e) => {
+      x0.value = clampX(x0.value + e.changeX);
+      y0.value = clampY(y0.value + e.changeY);
+      y1.value = clampY(y1.value + e.changeY);
+      x3.value = clampX(x3.value + e.changeX);
+    })
+    .onFinalize(() => {
+      pressed0.value = false;
+    });
 
-  const gesture1 = useMemo(() => {
-    return Gesture.Pan()
-      .onBegin(() => {
-        pressed1.value = true;
-      })
-      .onChange((e) => {
-        x1.value = clampX(x1.value + e.changeX);
-        y1.value = clampY(y1.value + e.changeY);
-        y0.value = clampY(y0.value + e.changeY);
-        x2.value = clampX(x2.value + e.changeX);
-      })
-      .onFinalize(() => {
-        pressed1.value = false;
-      });
-  }, []);
+  const gesture1 = Gesture.Pan()
+    .onBegin(() => {
+      pressed1.value = true;
+    })
+    .onChange((e) => {
+      x1.value = clampX(x1.value + e.changeX);
+      y1.value = clampY(y1.value + e.changeY);
+      y0.value = clampY(y0.value + e.changeY);
+      x2.value = clampX(x2.value + e.changeX);
+    })
+    .onFinalize(() => {
+      pressed1.value = false;
+    });
 
-  const gesture2 = useMemo(() => {
-    return Gesture.Pan()
-      .onBegin(() => {
-        pressed2.value = true;
-      })
-      .onChange((e) => {
-        x2.value = clampX(x2.value + e.changeX);
-        y2.value = clampY(y2.value + e.changeY);
-        x1.value = clampX(x1.value + e.changeX);
-        y3.value = clampY(y3.value + e.changeY);
-      })
-      .onFinalize(() => {
-        pressed2.value = false;
-      });
-  }, []);
+  const gesture2 = Gesture.Pan()
+    .onBegin(() => {
+      pressed2.value = true;
+    })
+    .onChange((e) => {
+      x2.value = clampX(x2.value + e.changeX);
+      y2.value = clampY(y2.value + e.changeY);
+      x1.value = clampX(x1.value + e.changeX);
+      y3.value = clampY(y3.value + e.changeY);
+    })
+    .onFinalize(() => {
+      pressed2.value = false;
+    });
 
-  const gesture3 = useMemo(() => {
-    return Gesture.Pan()
-      .onBegin(() => {
-        pressed3.value = true;
-      })
-      .onChange((e) => {
-        x3.value = clampX(x3.value + e.changeX);
-        y3.value = clampY(y3.value + e.changeY);
-        x0.value = clampX(x0.value + e.changeX);
-        y2.value = clampY(y2.value + e.changeY);
-      })
-      .onFinalize(() => {
-        pressed3.value = false;
-      });
-  }, []);
+  const gesture3 = Gesture.Pan()
+    .onBegin(() => {
+      pressed3.value = true;
+    })
+    .onChange((e) => {
+      x3.value = clampX(x3.value + e.changeX);
+      y3.value = clampY(y3.value + e.changeY);
+      x0.value = clampX(x0.value + e.changeX);
+      y2.value = clampY(y2.value + e.changeY);
+    })
+    .onFinalize(() => {
+      pressed3.value = false;
+    });
 
   const animatedStyle0 = useAnimatedStyle(() => ({
     transform: [
@@ -207,6 +195,9 @@ function ImageOverlay({ initialSelectionNormalized, onSelectionResult }: ImageOv
         onLayout={(event: any) => {
           const { width, height } = event.nativeEvent.layout;
           setScreenDims({ width, height });
+          initializeRect(width, height);
+          sharedScreenWidth.set(width);
+          sharedScreenHeight.set(height);
         }}
         style={styles.canvas}
         opaque>
