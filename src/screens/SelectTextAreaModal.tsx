@@ -23,8 +23,8 @@ function SelectTextAreaModal (): React.JSX.Element {
     if (blocks.length > 0) {
       largestBlock = blocks[0];
       for (let i = 1; i < blocks.length; i++) {
-        const largestSize = (largestBlock.frame?.height ?? 0) * (largestBlock.frame?.height ?? 0);
-        const currentSize = (blocks[i].frame?.height ?? 0) * (blocks[i].frame?.height ?? 0);
+        const largestSize = (largestBlock.frame?.width ?? 0) * (largestBlock.frame?.height ?? 0);
+        const currentSize = (blocks[i].frame?.width ?? 0) * (blocks[i].frame?.height ?? 0);
         if (currentSize > largestSize) {
           largestBlock = blocks[i];
         }
@@ -44,7 +44,7 @@ function SelectTextAreaModal (): React.JSX.Element {
 
       text += currBlock.reduce((textBlock, currLine) => {
         if (textBlock.length > 0) {
-          if (textBlock[textBlock.length - 1] === '-' && currLine.text.length > 0 && (currLine.text[0] == currLine.text[0].toLowerCase())) {
+          if (textBlock[textBlock.length - 1] === '-' && currLine.text.length > 0 && (currLine.text[0] === currLine.text[0].toLowerCase())) {
             textBlock = textBlock.substring(0, textBlock.length - 1); //slice off '-' and combine words
           }
           else {
