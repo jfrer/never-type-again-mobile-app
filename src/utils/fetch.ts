@@ -3,11 +3,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import DeviceInfo from 'react-native-device-info';
 
 /**
- * Set new connection, wrapper of setConnect that stores the state
+ * Set new connection, wrapper of setConnect that stores the state.
+ * Should be used for actions triggered by the user.
  * @param serverAddress The address of the server to connect to.
  * @param serverDispatch The state management dispatch for server state.
- * @param sessionID The ID of the session of the server. UNUNSED AT THE MOMENT!
- * @param abortController AbortController to abort the fetch request.
+ * @param sessionID UNUNSED AT THE MOMENT! The optional ID of the session of the server.
+ * @param abortController Optional AbortController to abort the fetch request.
  */
 export async function login(serverAddress: string, serverDispatch: React.Dispatch<ServerDispatchAction>, sessionID?: string, abortController?: AbortController) {
   const serverInfo = await setConnect(serverAddress, serverDispatch, undefined, abortController);
@@ -20,10 +21,11 @@ export async function login(serverAddress: string, serverDispatch: React.Dispatc
 }
 
 /**
- * Remove connection, wrapper of setDisconnect that stores the state
- * @param serverInfo
- * @param serverDispatch
- * @param abortController
+ * Remove connection, wrapper of setDisconnect that stores the state.
+ * Should be used for actions triggered by the user.
+ * @param serverInfo The current server state.
+ * @param serverDispatch The state management dispatch for server state.
+ * @param abortController Optional AbortController to abort the fetch request.
  */
 export async function logout(serverInfo: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>, abortController?: AbortController) {
   AsyncStorage.multiRemove(['serverAddress', 'sessionID']);
@@ -31,11 +33,12 @@ export async function logout(serverInfo: ServerInfo, serverDispatch: React.Dispa
 }
 
 /**
- *
+ * Request to login and update the state.
+ * Should only directly used by automatic actions (like reconnecting when the app start), for actions triggered by the user use {@link login}.
  * @param serverAddress The address of the server to connect to.
  * @param serverDispatch The state management dispatch for server state.
- * @param sessionID The ID of the session of the server.
- * @param abortController AbortController to abort the fetch request.
+ * @param sessionID The optional ID of the session of the server.
+ * @param abortController Optional AbortController to abort the fetch request.
  * @returns ServerInfo: New state after the request.
  */
 export async function setConnect(serverAddress: string, serverDispatch: React.Dispatch<ServerDispatchAction>, sessionID?: string, abortController?: AbortController): Promise<ServerInfo | undefined> {
@@ -69,6 +72,14 @@ export async function setConnect(serverAddress: string, serverDispatch: React.Di
   }
 }
 
+/**
+ * Request to logout and update the state.
+ * Should only directly used by automatic actions (like disconnecting when the app shuts down), for actions triggered by the user use {@link logout}.
+ * @param serverInfo The current server state.
+ * @param serverDispatch The state management dispatch for server state.
+ * @param abortController Optional AbortController to abort the fetch request.
+ * @returns ServerInfo: New state after the request.
+ */
 export async function setDisconnect({serverAddress, sessionID, sessionExpired }: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>, abortController?: AbortController): Promise<ServerInfo> {
   const newState = setState({serverAddress, sessionID, connected: false, sessionExpired}, serverDispatch);
   try {
@@ -95,17 +106,24 @@ export async function setDisconnect({serverAddress, sessionID, sessionExpired }:
   }
 }
 
-export async function sendText(message: string, server: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>, abortController?: AbortController) {
+/**
+ * Send a message to the server if a connection is active.
+ * @param message The message to send. 
+ * @param server The current server state.
+ * @param serverDispatch CURRENTLY UNUSED! The state management dispatch for server state.
+ * @param abortController Optional AbortController to abort the fetch request.
+ */
+export async function sendText(message: string, serverInfo: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>, abortController?: AbortController) {
   try {
-    if (server.connected) {
-      const response = await fetch(server.serverAddress, {
+    if (serverInfo.connected) {
+      const response = await fetch(serverInfo.serverAddress, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          sesID: server.sessionID,
+          sesID: serverInfo.sessionID,
           msg: message,
         }),
         signal: abortController?.signal,
@@ -118,12 +136,23 @@ export async function sendText(message: string, server: ServerInfo, serverDispat
   }
 }
 
+/**
+ * Currently just a wrapper for login
+ * @param serverInfo The current server state.
+ * @param serverDispatch The state management dispatch for server state.
+ */
 export async function refreshSession(serverInfo: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>) {
   await login(serverInfo.serverAddress, serverDispatch)
 }
 
+/**
+ * Helper that keeps the state up to date.
+ * @param connectionStatus The new state.
+ * @param serverDispatch The state management dispatch for server state.
+ * @returns ServerInfo: New state after the request.
+ */
 function setState(connectionStatus: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>): ServerInfo {
-  if(connectionStatus.connected) {
+  if (connectionStatus.connected) {
     serverDispatch({type: 'connect', connectionStatus});
   }
   else {

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Points, SkPoint, vec } from '@shopify/react-native-skia';
-import { AreaSelectionResult, OCRResult } from '../../utils/Types';
+import { AreaSelectionResult, OCRResult } from '../../../utils/Types';
 import { Point, TextLine, TextRecognitionResult } from '@react-native-ml-kit/text-recognition';
-import Styles from '../../utils/Styles';
+import Styles from '../../../utils/Styles';
 import React from 'react';
 import { PhotoFile } from 'react-native-vision-camera';
 

@@ -15,7 +15,6 @@ function OCRCameraView() {
   function onScanResult ({ocrResult}: OCRState) {
     if(shouldScan) {
       setShouldScan(false);
-      //navigation.push('Send Text', { text: ocrText});
       OCRDispatch({ type: 'set', ocrResult });
       if (ocrResult) {
         navigation.push('Select the Text Area');

@@ -3,20 +3,20 @@ import { StyleSheet, View } from 'react-native';
 import { Canvas, Circle, Points, SkPoint, vec } from '@shopify/react-native-skia';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, useDerivedValue, clamp, useAnimatedReaction, runOnJS } from 'react-native-reanimated';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
-import Styles from '../../utils/Styles';
-import { AreaSelectionNormalized, AreaSelectionResult } from '../../utils/Types';
+import Styles from '../../../utils/Styles';
+import { AreaSelectionNormalized, AreaSelectionResult } from '../../../utils/Types';
 import BoundingBoxes from './BoundingBoxes';
-import { useOCRResult } from '../../utils/OCRScanContext';
+import { useOCRResult } from '../../../utils/OCRScanContext';
 import { TextLine } from '@react-native-ml-kit/text-recognition';
 
 const cornerPointRadius = 15;
 
-type CameraOverlayProps = {
+type ImageOverlayProps = {
   initialSelectionNormalized?: AreaSelectionNormalized,
   onSelectionResult: (selectionResult: TextLine[][]) => void
 }
 
-function CameraOverlay({ initialSelectionNormalized, onSelectionResult }: CameraOverlayProps): React.JSX.Element {
+function ImageOverlay({ initialSelectionNormalized, onSelectionResult }: ImageOverlayProps): React.JSX.Element {
   const [screenDims, setScreenDims] = useState({width: 0, height: 0});
   const [selectedOCRResult, setSelectedOCRResult] = useState<TextLine[][]>([]);
   const [selectionResult, setSelectionResult] = useState<AreaSelectionResult>({width: 0, height: 0, x0: 0, y0: 0, screenWidth: 0, screenHeight: 0});
@@ -246,4 +246,4 @@ const styles = StyleSheet.create({
 	},
 });
 
-export default CameraOverlay;
+export default ImageOverlay;

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import CameraOverlay from '../components/camera/CameraOverlay';
+import ImageOverlay from '../components/camera/resultSelection/ImageOverlay';
 import { AreaSelectionNormalized, OCRResult } from '../utils/Types';
 import { useOCRResult } from '../utils/OCRScanContext';
 import { CornerPoints, TextBlock, TextLine } from '@react-native-ml-kit/text-recognition';
@@ -58,6 +58,13 @@ function SelectTextAreaModal (): React.JSX.Element {
     }, '' as string);
   }, [selectionResult]);
 
+  /**
+   * While the orientation of a photo will be set correctly, the width and height might be switched.
+   * This function switches the photo metadata for portrait photos, as height should be bigger that width.
+   * As this app is portrait only and the camera matches the locked orientation, this is only done for photos in portrait mode.
+   * @param photo A photofile representing a photo taken by the Vision Camera.
+   * @returns width, height 
+   */
   function getPhotoWidthHeight(photo: PhotoFile) {
     let { width, height, orientation } = photo;
     if (width > height && orientation.startsWith('portrait')) {
@@ -68,7 +75,7 @@ function SelectTextAreaModal (): React.JSX.Element {
 
   useEffect(() => {
     if(ocrResult) {
-      const calculateLargestSelctionArea = (cornerPoints: CornerPoints[]) => {
+      const calculateLargestSelectionArea = (cornerPoints: CornerPoints[]) => {
         let xMin = Number.POSITIVE_INFINITY;
         let xMax = Number.NEGATIVE_INFINITY;
         let yMin = Number.POSITIVE_INFINITY;
@@ -89,7 +96,7 @@ function SelectTextAreaModal (): React.JSX.Element {
       if (largestBlock?.frame && largestBlock.cornerPoints && largestBlock.cornerPoints.length > 0 && ocrResult) {
         const largestBlockLineAndBlockCorners = largestBlock.lines.map((line) => line.cornerPoints);
         largestBlockLineAndBlockCorners.push(largestBlock.cornerPoints);
-        const largestArea = calculateLargestSelctionArea(largestBlockLineAndBlockCorners.filter((cornerPoints) => !!cornerPoints));
+        const largestArea = calculateLargestSelectionArea(largestBlockLineAndBlockCorners.filter((cornerPoints) => !!cornerPoints));
         const { width, height } = getPhotoWidthHeight(ocrResult.photo);
         setControlledSelection({
           widthFactor: largestArea.width / width,
@@ -143,8 +150,8 @@ function SelectTextAreaModal (): React.JSX.Element {
           left: imageContainerSizePos.left,
           top: imageContainerSizePos.top,
           }}
-          >
-          <CameraOverlay initialSelectionNormalized={controlledSelection} onSelectionResult={setSelectionResult} />
+        >
+          <ImageOverlay initialSelectionNormalized={controlledSelection} onSelectionResult={setSelectionResult} />
         </View>
         :
         <></>
