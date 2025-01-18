@@ -4,6 +4,7 @@ import { AppState, AppStateStatus } from 'react-native';
 import { useServer, useServerDispatch } from './ServerContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setConnect, setDisconnect } from './fetch';
+import { ServerInfo } from './Types';
 
 type ContextStorageProps = {
   children: React.JSX.Element
@@ -20,26 +21,6 @@ function ContextStorage({children}: ContextStorageProps): React.JSX.Element {
   const serverDispatchRef = useRef(serverDispatch);
   const [abortController, setAbortController] = useState<AbortController>();
 
-  useEffect(() => {
-    onAppStart();
-
-    const subscription = AppState.addEventListener('change', handleAppStateChange);
-
-    return () => {
-      subscription.remove();
-    };
-  }, []);
-
-  useEffect(() => {
-    serverInfoRef.current = {...serverInfo};
-    if (abortController) {
-      abortController.abort();
-    }
-  }, [serverInfo]);
-
-  useEffect(() => {
-    serverDispatchRef.current = serverDispatch;
-  }, [serverDispatch]);
 
   const onAppStart = useCallback(async () => {
     setLoading(true);
@@ -62,7 +43,7 @@ function ContextStorage({children}: ContextStorageProps): React.JSX.Element {
     await setDisconnect(serverInfoRef.current, serverDispatchRef.current);
   }, []);
 
-  async function handleAppStateChange (nextAppState: AppStateStatus) {
+  const handleAppStateChange = useCallback(async (nextAppState: AppStateStatus) => {
     if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
       appState.current = nextAppState;
       await onAppStart();
@@ -71,7 +52,38 @@ function ContextStorage({children}: ContextStorageProps): React.JSX.Element {
       appState.current = nextAppState;
       await onAppShutdown();
     }
-  }
+  }, [onAppStart, onAppShutdown]);
+
+  useEffect(() => {
+    onAppStart();
+
+    const subscription = AppState.addEventListener('change', handleAppStateChange);
+
+    return () => {
+      subscription.remove();
+    };
+  }, [onAppStart, handleAppStateChange]);
+
+  useEffect(() => {
+    const isServerInfoEqual = (serverInfo1: ServerInfo, serverInfo2: ServerInfo) => {
+      return (
+        serverInfo1.serverAddress === serverInfo2.serverAddress
+        && serverInfo1.connected === serverInfo2.connected
+        && serverInfo1.sessionID === serverInfo2.sessionID
+        && serverInfo1.sessionExpired === serverInfo2.sessionExpired
+      );
+    };
+    const serverInfoPrev = serverInfoRef.current;
+    serverInfoRef.current = {...serverInfo};
+    //abort the request if the user updated the server connection manually
+    if (abortController && !isServerInfoEqual(serverInfoPrev, serverInfoRef.current)) {
+      abortController.abort();
+    }
+  }, [serverInfo, abortController]);
+
+  useEffect(() => {
+    serverDispatchRef.current = serverDispatch;
+  }, [serverDispatch]);
 
   return (
     <InitialLoadContext.Provider value={loading}>

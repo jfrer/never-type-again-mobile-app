@@ -143,13 +143,12 @@ function SelectTextAreaModal (): React.JSX.Element {
       />
       {
       ocrResult && ocrResult.result.text.length > 0 ?
-        <View style={{
-          position: 'absolute',
+        <View style={[styles.imageOverlayContainer, {
           width: imageContainerSizePos.width,
           height: imageContainerSizePos.height,
           left: imageContainerSizePos.left,
           top: imageContainerSizePos.top,
-          }}
+          }]}
         >
           <ImageOverlay initialSelectionNormalized={controlledSelection} onSelectionResult={setSelectionResult} />
         </View>
@@ -170,6 +169,9 @@ const styles = StyleSheet.create({
   image: {
     flex: 1,
     resizeMode: 'contain',
+  },
+  imageOverlayContainer: {
+    position: 'absolute',
   },
   buttonContainer: {
     position: 'absolute',
