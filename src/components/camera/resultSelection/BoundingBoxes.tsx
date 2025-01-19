@@ -97,10 +97,81 @@ function BoundingBoxes({ ocrResult, screenDims, selectionResult, onSelection }: 
       }, {blocks: [], index: 0} as { blocks: TextLine[][], index: number });
       return filteredBlocks.blocks;
     }
-    if(ocrResult && lineBoxes) {
-      onSelection(getFilteredResult(ocrResult.result, lineBoxes));
+    /**
+     * Sorts the blocks returned by {@link getFilteredResult} along the dominant axis.
+     * The dominant axis is calculated by the widths and heights of lines.
+     * This is needed because the default order isn't always sorted.
+     * @param blocks The blocks to sort.
+     * @param photo The photo to calculate the local coordinates.
+     * @returns Sorted blocks.
+     */
+    function getSortedResult(blocks: TextLine[][], photo: PhotoFile) {
+      /**
+       * Calculate the dominant direction of text and return if the blocks should be sorted top-down or left-right.
+       * @returns True if there are more (or larger) horizontal lines than vertical lines, else false.
+       */
+      const getShouldSortTopDown = (): boolean => {
+        let totalLineWidth = 0;
+        let totalLineHeight = 0;
+        let horizontalLineCount = 0;
+        let verticalLineCount = 0;
+        blocks.forEach((block) => {
+          block.forEach((line) => {
+            const localPoints = line.cornerPoints?.map((cornerpoint: Point) => {
+              return fromPhotoToScreenDims(cornerpoint, photo);
+            });
+            if (localPoints) {
+              const localXCoords = localPoints.map((point) => point.x);
+              const localYCoords = localPoints.map((point) => point.y);
+              const xMin = Math.min(...localXCoords);
+              const xMax = Math.max(...localXCoords);
+              const yMin = Math.min(...localYCoords);
+              const yMax = Math.max(...localYCoords);
+              const lineWidth = xMax - xMin;
+              const lineHeight = yMax - yMin;
+              totalLineWidth += lineWidth;
+              totalLineHeight += lineHeight;
+              if(lineWidth !== lineHeight) {
+                if(lineWidth > lineHeight) {
+                  verticalLineCount++;
+                }
+                else {
+                  horizontalLineCount++;
+                }
+              }
+            }
+          });
+        });
+        if (verticalLineCount === horizontalLineCount) {
+          return totalLineWidth > totalLineHeight;
+        }
+        return verticalLineCount > horizontalLineCount;
+      };
+      const compareBlocks = (blockA: TextLine[], blockB: TextLine[], shouldSortTopDown: boolean) => {
+        const getLocalMins = (block: TextLine[]): Point | undefined => {
+          const localCornerPoints = block[0]?.cornerPoints?.map((cornerPoint) => fromPhotoToScreenDims(cornerPoint, photo));
+          if(!localCornerPoints) {
+            return undefined;
+          }
+          const localXCoords = localCornerPoints.map((point) => point.x);
+          const localYCoords = localCornerPoints.map((point) => point.y);
+          return { x: Math.min(...localXCoords), y: Math.min(...localYCoords) };
+
+        };
+        const localMinsA = getLocalMins(blockA);
+        const localMinsB = getLocalMins(blockB);
+        if (!localMinsA || !localMinsB) { return 0; }
+        if(shouldSortTopDown) { return localMinsA?.y - localMinsB.y; }
+        return localMinsA.x - localMinsB.x; //sort left to right
+      };
+      const shouldSortTopDown = getShouldSortTopDown();
+      return [...blocks].sort((blockA, blockB) => compareBlocks(blockA, blockB, shouldSortTopDown));
+
     }
-  }, [ocrResult, lineBoxes, onSelection]);
+    if(ocrResult && lineBoxes) {
+      onSelection(getSortedResult(getFilteredResult(ocrResult.result, lineBoxes), ocrResult.photo));
+    }
+  }, [ocrResult, lineBoxes, onSelection, fromPhotoToScreenDims]);
   return(
     <>{
       lineBoxes?.map((lineBoxPoints, i) => {

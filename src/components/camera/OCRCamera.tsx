@@ -62,7 +62,7 @@ function OCRCamera({ shouldScan, onOCRCallback }: OCRCameraProps): React.JSX.Ele
           format={format}
           photoQualityBalance={'quality'}
           isActive={isActive && isInitialized}
-          outputOrientation="preview"
+          outputOrientation="device"
           onInitialized={ () => {
             setIsInitialized(true);
           }}/>
