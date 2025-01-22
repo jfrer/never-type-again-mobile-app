@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import OCRCameraView from '../components/camera/OCRCameraView';
+import OCRCameraView from '../components/ocr/OCRCameraView';
 
 function HomeScreen(): React.JSX.Element {
 
@@ -7,7 +7,7 @@ function HomeScreen(): React.JSX.Element {
     <View
       style={styles.container}
     >
-    <OCRCameraView />
+      <OCRCameraView />
     </View>
   );
 }

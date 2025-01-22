@@ -6,6 +6,8 @@ export default (
       darkGray: '#333333',
       gray: '#7D7D7D',
       blueGray: '#F8F9F9',
+      green: 'green',
+      red: '#DC3545',
     },
   }
 );
