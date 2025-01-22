@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import ImageOverlay from './ImageOverlay';
 import { AreaSelectionNormalized, OCRResult } from '../../../utils/Types';
-import { useOCRResult } from '../../../utils/OCRScanContext';
 import { CornerPoints, TextBlock, TextLine } from '@react-native-ml-kit/text-recognition';
 import { View, Image, StyleSheet, Button } from 'react-native';
 import Styles from '../../../utils/Styles';
@@ -9,29 +8,16 @@ import { ParamListBase, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { PhotoFile } from 'react-native-vision-camera';
 
-function SelectTextView (): React.JSX.Element {
+type SelectTextViewProps = {
+  ocrResult: OCRResult
+}
+
+function SelectTextView ({ocrResult}: SelectTextViewProps): React.JSX.Element {
   const navigation = useNavigation<NativeStackNavigationProp<ParamListBase>>();
   const [selectionResult, setSelectionResult] = useState<TextLine[][]>();
   const [controlledSelection, setControlledSelection] = useState<AreaSelectionNormalized>();
   const [viewSize, setViewSize] = useState({width: 0, height: 0});
   const [imageContainerSizePos, setImageContainerSizePos] = useState({ width: 0, height: 0, left: 0, top: 0});
-  const { ocrResult } = useOCRResult();
-
-  function getLargestBlock({ result }: OCRResult): TextBlock | undefined {
-    const blocks = result.blocks;
-    let largestBlock: TextBlock | undefined;
-    if (blocks.length > 0) {
-      largestBlock = blocks[0];
-      for (let i = 1; i < blocks.length; i++) {
-        const largestSize = (largestBlock.frame?.width ?? 0) * (largestBlock.frame?.height ?? 0);
-        const currentSize = (blocks[i].frame?.width ?? 0) * (blocks[i].frame?.height ?? 0);
-        if (currentSize > largestSize) {
-          largestBlock = blocks[i];
-        }
-      }
-    }
-    return largestBlock;
-  }
 
   /**
   * While the orientation of a photo will be set correctly, the width and height might be switched.
@@ -40,14 +26,13 @@ function SelectTextView (): React.JSX.Element {
   * @param photo A photofile representing a photo taken by the Vision Camera.
   * @returns width, height
   */
-  function getPhotoWidthHeight(photo: PhotoFile) {
+  const getPhotoWidthHeight = useCallback((photo: PhotoFile) => {
     let { width, height, orientation } = photo;
     if (width > height && orientation.startsWith('portrait')) {
       [width, height] = [height, width];
     }
     return { width, height };
-  }
-  
+  }, []);
 
   const getSelectedText = useMemo((): string => {
     if(!selectionResult) {
@@ -76,42 +61,56 @@ function SelectTextView (): React.JSX.Element {
 
 
   useEffect(() => {
-    if(ocrResult) {
-      const calculateLargestSelectionArea = (cornerPoints: CornerPoints[]) => {
-        let xMin = Number.POSITIVE_INFINITY;
-        let xMax = Number.NEGATIVE_INFINITY;
-        let yMin = Number.POSITIVE_INFINITY;
-        let yMax = Number.NEGATIVE_INFINITY;
-        for (let i = 0; i < cornerPoints.length; i++) {
-          for(let j = 0; j < cornerPoints[i].length; j++) {
-            const { x, y} = cornerPoints[i][j];
-            xMin = Math.min(xMin, x);
-            xMax = Math.max(xMax, x);
-            yMin = Math.min(yMin, y);
-            yMax = Math.max(yMax, y);
+    function getLargestBlock({ result }: OCRResult): TextBlock | undefined {
+      const blocks = result.blocks;
+      let largestBlock: TextBlock | undefined;
+      if (blocks.length > 0) {
+        largestBlock = blocks[0];
+        for (let i = 1; i < blocks.length; i++) {
+          const largestSize = (largestBlock.frame?.width ?? 0) * (largestBlock.frame?.height ?? 0);
+          const currentSize = (blocks[i].frame?.width ?? 0) * (blocks[i].frame?.height ?? 0);
+          if (currentSize > largestSize) {
+            largestBlock = blocks[i];
           }
         }
-        return {left: xMin, top: yMin, width: xMax - xMin, height: yMax - yMin};
-      };
-
-      const largestBlock = getLargestBlock(ocrResult);
-      if (largestBlock?.frame && largestBlock.cornerPoints && largestBlock.cornerPoints.length > 0 && ocrResult) {
-        const largestBlockLineAndBlockCorners = largestBlock.lines.map((line) => line.cornerPoints);
-        largestBlockLineAndBlockCorners.push(largestBlock.cornerPoints);
-        const largestArea = calculateLargestSelectionArea(largestBlockLineAndBlockCorners.filter((cornerPoints) => !!cornerPoints));
-        const { width, height } = getPhotoWidthHeight(ocrResult.photo);
-        setControlledSelection({
-          widthFactor: largestArea.width / width,
-          heightFactor: largestArea.height / height,
-          left: largestArea.left / width,
-          top: largestArea.top / height,
-        });
       }
+      return largestBlock;
     }
-  }, [ocrResult]);
+    const calculateLargestSelectionArea = (cornerPoints: CornerPoints[]) => {
+      let xMin = Number.POSITIVE_INFINITY;
+      let xMax = Number.NEGATIVE_INFINITY;
+      let yMin = Number.POSITIVE_INFINITY;
+      let yMax = Number.NEGATIVE_INFINITY;
+      for (let i = 0; i < cornerPoints.length; i++) {
+        for(let j = 0; j < cornerPoints[i].length; j++) {
+          const { x, y} = cornerPoints[i][j];
+          xMin = Math.min(xMin, x);
+          xMax = Math.max(xMax, x);
+          yMin = Math.min(yMin, y);
+          yMax = Math.max(yMax, y);
+        }
+      }
+      return {left: xMin, top: yMin, width: xMax - xMin, height: yMax - yMin};
+    };
+
+    const largestBlock = getLargestBlock(ocrResult);
+    if (largestBlock?.frame && largestBlock.cornerPoints && largestBlock.cornerPoints.length > 0 && ocrResult) {
+      const largestBlockLineAndBlockCorners = largestBlock.lines.map((line) => line.cornerPoints);
+      largestBlockLineAndBlockCorners.push(largestBlock.cornerPoints);
+      const largestArea = calculateLargestSelectionArea(largestBlockLineAndBlockCorners.filter((cornerPoints) => !!cornerPoints));
+      const { width, height } = getPhotoWidthHeight(ocrResult.photo);
+      setControlledSelection({
+        widthFactor: largestArea.width / width,
+        heightFactor: largestArea.height / height,
+        left: largestArea.left / width,
+        top: largestArea.top / height,
+      });
+    }
+  }, [ocrResult, getPhotoWidthHeight]);
 
   useEffect(() => {
-    if(ocrResult) {
+    const isViewSizeInitialized = viewSize.width > 0 && viewSize.height > 0;
+    if(isViewSizeInitialized) {
       const { width, height } = getPhotoWidthHeight(ocrResult.photo);
       if (width / height > viewSize.width / viewSize.height) {
         setImageContainerSizePos({
@@ -130,21 +129,22 @@ function SelectTextView (): React.JSX.Element {
         });
       }
     }
-  }, [ocrResult, viewSize]);
+  }, [ocrResult, viewSize, getPhotoWidthHeight]);
 
   return (
     <View style={styles.container}
       onLayout={(event) => {
-        setViewSize(event.nativeEvent.layout);
+        const { width, height } = event.nativeEvent.layout;
+        setViewSize({width, height});
     }}>
       <Image
         style={styles.image}
         source={{
-          uri: 'file://' + ocrResult?.photo.path,
+          uri: 'file://' + ocrResult.photo.path,
         }}
       />
       {
-      ocrResult && ocrResult.result.text.length > 0 ?
+      ocrResult.result.text.length > 0 ?
         <View style={[styles.imageOverlayContainer, {
           width: imageContainerSizePos.width,
           height: imageContainerSizePos.height,
@@ -152,7 +152,7 @@ function SelectTextView (): React.JSX.Element {
           top: imageContainerSizePos.top,
           }]}
         >
-          <ImageOverlay initialSelectionNormalized={controlledSelection} onSelectionResult={setSelectionResult} />
+          <ImageOverlay initialSelectionNormalized={controlledSelection} ocrResult={ocrResult} onTextSelectionResult={setSelectionResult} />
         </View>
         :
         <></>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Points, SkPoint, vec } from '@shopify/react-native-skia';
 import { AreaSelectionResult, OCRResult } from '../../../utils/Types';
 import { Point, TextLine, TextRecognitionResult } from '@react-native-ml-kit/text-recognition';
@@ -12,7 +12,7 @@ type BoundingBox = {
 }
 
 type BoundingBoxesProps = {
-  ocrResult?: OCRResult,
+  ocrResult: OCRResult,
   screenDims: {
     width: number,
     height: number,
@@ -23,8 +23,7 @@ type BoundingBoxesProps = {
 
 function BoundingBoxes({ ocrResult, screenDims, selectionResult, onSelection }: BoundingBoxesProps): React.JSX.Element {
   const [lineBoxes, setLineBoxes] = useState<BoundingBox[]>();
-
-  const fromPhotoToScreenDims = useMemo(() => (point: Point, photo : PhotoFile): Point => {
+  const fromPhotoToScreenDims = useCallback((point: Point, photo : PhotoFile): Point => {
     let [ width, height ] = [photo.width, photo.height];
     if (width > height && photo.orientation.startsWith('portrait')) {
       [ width, height ] = [ height, width ];
@@ -35,7 +34,7 @@ function BoundingBoxes({ ocrResult, screenDims, selectionResult, onSelection }: 
     });
   }, [screenDims]);
 
-  const isPointInRectArea = useMemo(() => (point: Point): boolean => {
+  const isPointInRectArea = useCallback((point: Point): boolean => {
     if (!selectionResult) {
       return false;
     }
@@ -77,7 +76,8 @@ function BoundingBoxes({ ocrResult, screenDims, selectionResult, onSelection }: 
         return acc;
       }, [] as BoundingBox[]);
     }
-    if(ocrResult) {
+    const screenSizeInitialized = screenDims.width > 0 && screenDims.height > 0;
+    if(ocrResult && screenSizeInitialized) {
       setLineBoxes(transformLineBoxes(ocrResult));
     }
   }, [ocrResult, screenDims, selectionResult, fromPhotoToScreenDims, isPointInRectArea]);
