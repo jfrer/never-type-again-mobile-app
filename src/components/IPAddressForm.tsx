@@ -1,75 +1,21 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Button, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Button, StyleSheet, Text, View } from 'react-native';
 import FormField from './base/FormField';
 import Styles from '../utils/Styles';
-import { useServerDispatch } from '../utils/ServerContext';
 import React from 'react';
-import { login } from '../utils/fetch';
-import { useNavigation, usePreventRemove } from '@react-navigation/native';
 
+type IPAddressFormProps = {
+  onConnectClick: (serverAddress: string) => void
+}
 
-function IPAddressForm(): React.JSX.Element {
-  const navigation = useNavigation();
+function IPAddressForm({onConnectClick}: IPAddressFormProps): React.JSX.Element {
   const [ipAddress, setIpAdress] = useState('');
   const [port, setPort] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [abortController, setAbortController] = useState<AbortController>();
   const serverAddress = 'http://' + ipAddress + ':' + port + '/'; //TODO: https
-  const dispatchServer = useServerDispatch();
-  usePreventRemove(loading, () => {
-    Alert.alert(
-      'Go back?',
-      'The connection request is still loading. Cancel the request and go back to the settings page?',
-      [
-        {
-          text: 'Keep waiting',
-          style: 'cancel',
-          onPress: () => {},
-        },
-        {
-          text: 'Cancel and go back',
-          style: 'destructive',
-          onPress: () => abortRequest(),
-        },
-      ]
-    );
-  });
 
-  async function onConnectClick() {
-    setLoading(true);
-    const _abortController = new AbortController();
-    setAbortController(_abortController);
-    await login(serverAddress, dispatchServer, undefined, _abortController);
-    setLoading(false);
-  }
-  const abortRequest = useCallback(() => {
-    if(abortController) {
-      abortController.abort();
-      setLoading(false);
-    }
-  }, [abortController]);
-
-  useEffect(() => {
-    //abortController is set => a request was fired
-    if(!loading && abortController) {
-      if (navigation.canGoBack()) {
-        navigation.goBack();
-      }
-    }
-  }, [loading, abortController, navigation]);
   return(
-    <View>
-      {loading ?
-        <>
-        <Text style={styles.waitingText}>{ 'Requesting to connect to ' + serverAddress }</Text>
-        <ActivityIndicator size="large" color={Styles.Colors.primary} />
-        <View style={styles.buttonView}>
-          <Button title={'Cancel'} color={Styles.Colors.secondary} onPress={() => abortRequest()}/>
-        </View>
-        </>
-      :
-      <>
-      <Text style={styles.header}>Manual Connection</Text>
+    <View style={styles.container}>
+      <View><Text style={styles.header}>Manual Connection</Text></View>
       <View style={styles.formFieldView}>
         <FormField
           label="Enter IPv4 Address:"
@@ -96,21 +42,25 @@ function IPAddressForm(): React.JSX.Element {
         <Button
           title="Connect"
           disabled={!ipAddress || !port}
-          onPress={onConnectClick}
+          onPress={() => onConnectClick(serverAddress)}
           color={Styles.Colors.primary}
          />
       </View>
-      </>
-    }
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   header: {
    fontSize: 18,
    fontWeight: 'bold',
    marginBottom: 20,
+   textAlign: 'center',
   },
   formFieldView: {
     marginBottom: 10,
@@ -118,9 +68,6 @@ const styles = StyleSheet.create({
   buttonView: {
     marginVertical: 15,
     alignItems: 'center',
-  },
-  waitingText: {
-    marginBottom: 20,
   },
 });
 

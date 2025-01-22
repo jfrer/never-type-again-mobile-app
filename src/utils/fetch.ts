@@ -62,9 +62,9 @@ export async function setConnect(serverAddress: string, serverDispatch: React.Di
     const responseOK = response.ok || response.status === 401;
     return setState({serverAddress, sessionID: newSessionID ?? sessionID ?? '', connected: responseOK, sessionExpired}, serverDispatch);
   }
-  catch (e: any) {
-    console.log('Error:', e);
-    if(e.name === 'AbortError') {
+  catch (error: any) {
+    console.log('Error:', error);
+    if(error.name === 'AbortError') {
       //if aborted, do not set state!
       return;
     }
@@ -81,7 +81,7 @@ export async function setConnect(serverAddress: string, serverDispatch: React.Di
  * @returns ServerInfo: New state after the request.
  */
 export async function setDisconnect({serverAddress, sessionID, sessionExpired }: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>, abortController?: AbortController): Promise<ServerInfo> {
-  const newState = setState({serverAddress, sessionID, connected: false, sessionExpired}, serverDispatch);
+  const newState = setState({serverAddress: '', sessionID: '', connected: false, sessionExpired: false}, serverDispatch);
   try {
     if(serverAddress) {
       const response = await fetch(serverAddress + 'logout', {
@@ -110,29 +110,74 @@ export async function setDisconnect({serverAddress, sessionID, sessionExpired }:
  * Send a message to the server if a connection is active.
  * @param message The message to send.
  * @param server The current server state.
- * @param serverDispatch CURRENTLY UNUSED! The state management dispatch for server state.
+ * @param serverDispatch The state management dispatch for server state.
  * @param abortController Optional AbortController to abort the fetch request.
+ * @returns boolean: True if the message has been send successfully, else false.
  */
-export async function sendText(message: string, serverInfo: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>, abortController?: AbortController) {
+export async function sendText(message: string, serverInfo: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>, abortController?: AbortController): Promise<boolean> {
+  if (!serverInfo.connected) {
+    return false;
+  }
   try {
-    if (serverInfo.connected) {
-      const response = await fetch(serverInfo.serverAddress, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          sesID: serverInfo.sessionID,
-          msg: message,
-        }),
-        signal: abortController?.signal,
-      });
-      console.log(response.status);
+    const response = await fetch(serverInfo.serverAddress, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        sesID: serverInfo.sessionID,
+        msg: message,
+      }),
+      signal: abortController?.signal,
+    });
+
+    if(response.status === 401) {
+      setState({...serverInfo, sessionExpired: true}, serverDispatch);
+      return false;
     }
+    return true;
   }
   catch (error: any) {
     console.log('Error:', error);
+    if(error.name !== 'AbortError') {
+      setState({serverAddress: '', sessionID: '', connected: false, sessionExpired: false}, serverDispatch);
+    }
+    return false;
+  }
+}
+
+/**
+ * Send a request to check if the connection is still active under the same address and with the same session id.
+ * This doesn't trigger a connection popup on the helper.
+ * @param serverInfo The current server state.
+ * @param serverDispatch The state management dispatch for server state.
+ * @param abortController Optional AbortController to abort the fetch request.
+ * @returns ServerInfo: New state after the request.
+ */
+export async function checkConnection(serverInfo: ServerInfo, serverDispatch: React.Dispatch<ServerDispatchAction>, abortController?: AbortController): Promise<ServerInfo | undefined> {
+  try {
+    const response = await fetch(serverInfo.serverAddress + 'SessionID', {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      signal: abortController?.signal,
+    });
+    const data = await response.json();
+    const newSessionID: string | null = data.SessionID;
+    const sessionID = await AsyncStorage.getItem('sessionID'); //need to check against the last saved ID
+    const sessionExpired = !!sessionID && !!newSessionID && (sessionID !== newSessionID); //session is only expired if there was previously a session that doesn't match the new one
+    setState({serverAddress: serverInfo.serverAddress, sessionID: newSessionID ?? serverInfo.sessionID, connected: response.ok, sessionExpired}, serverDispatch);
+  }
+  catch (error: any) {
+    console.log('Error:', error);
+    if(error.name === 'AbortError') {
+      //if aborted, do not set state!
+      return;
+    }
+    return setState({serverAddress: '', sessionID: '', connected: false, sessionExpired: false}, serverDispatch);
   }
 }
 
