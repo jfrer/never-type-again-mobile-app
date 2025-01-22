@@ -35,7 +35,7 @@ function TabBar({screens, initialRouteName}: TabBarProps) {
     if (serverInfo.connected && !serverInfo.sessionExpired) {
       return {
         color: 'white',
-        backgroundColor: 'green',
+        backgroundColor: Styles.Colors.green,
       };
     }
     if (serverInfo.connected && serverInfo.sessionExpired) {
@@ -47,7 +47,7 @@ function TabBar({screens, initialRouteName}: TabBarProps) {
     else {
       return {
         color: 'white',
-        backgroundColor: '#DC3545',
+        backgroundColor: Styles.Colors.red,
       };
     }
   }

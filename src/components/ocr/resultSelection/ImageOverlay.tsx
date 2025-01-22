@@ -1,26 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Canvas, Circle, Points, SkPoint, vec } from '@shopify/react-native-skia';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, useDerivedValue, clamp, useAnimatedReaction, runOnJS } from 'react-native-reanimated';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import Styles from '../../../utils/Styles';
-import { AreaSelectionNormalized, AreaSelectionResult } from '../../../utils/Types';
+import { AreaSelectionNormalized, AreaSelectionResult, OCRResult } from '../../../utils/Types';
 import BoundingBoxes from './BoundingBoxes';
-import { useOCRResult } from '../../../utils/OCRScanContext';
 import { TextLine } from '@react-native-ml-kit/text-recognition';
 
 const cornerPointRadius = 15;
 
 type ImageOverlayProps = {
   initialSelectionNormalized?: AreaSelectionNormalized,
-  onSelectionResult: (selectionResult: TextLine[][]) => void
+  ocrResult: OCRResult
+  onTextSelectionResult: (textSelectionResult: TextLine[][]) => void
 }
 
-function ImageOverlay({ initialSelectionNormalized, onSelectionResult }: ImageOverlayProps): React.JSX.Element {
+function ImageOverlay({ initialSelectionNormalized, ocrResult, onTextSelectionResult }: ImageOverlayProps): React.JSX.Element {
   const [screenDims, setScreenDims] = useState({width: 0, height: 0});
-  const [selectedOCRResult, setSelectedOCRResult] = useState<TextLine[][]>([]);
   const [selectionResult, setSelectionResult] = useState<AreaSelectionResult>({width: 0, height: 0, x0: 0, y0: 0, screenWidth: 0, screenHeight: 0});
-  const { ocrResult } = useOCRResult();
   const sharedScreenWidth = useSharedValue<number>(0);
   const sharedScreenHeight = useSharedValue<number>(0);
   const x0 = useSharedValue<number>(0);
@@ -75,10 +73,6 @@ function ImageOverlay({ initialSelectionNormalized, onSelectionResult }: ImageOv
       });
     }
   });
-
-  useEffect(() => {
-    onSelectionResult(selectedOCRResult);
-  }, [selectedOCRResult, onSelectionResult]);
 
   function initializeRect(screenWidth: number, screenHeight: number) {
     const rectFactors: AreaSelectionNormalized = initialSelectionNormalized ?? {
@@ -201,7 +195,7 @@ function ImageOverlay({ initialSelectionNormalized, onSelectionResult }: ImageOv
         }}
         style={styles.canvas}
         opaque>
-        <BoundingBoxes ocrResult={ocrResult} screenDims={screenDims} selectionResult={selectionResult} onSelection={setSelectedOCRResult} />
+        <BoundingBoxes ocrResult={ocrResult} screenDims={screenDims} selectionResult={selectionResult} onSelection={onTextSelectionResult} />
         <Points
           points={points}
           mode="polygon"
