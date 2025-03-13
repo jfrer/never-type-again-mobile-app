@@ -2,16 +2,14 @@ import { useAppState } from '@react-native-community/hooks';
 import { useIsFocused } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { Camera, useCameraDevice, useCameraFormat, useCameraPermission } from 'react-native-vision-camera';
-import TextRecognition from '@react-native-ml-kit/text-recognition';
-import { OCRState } from '../../utils/Types';
+import { Camera, PhotoFile, useCameraDevice, useCameraFormat, useCameraPermission } from 'react-native-vision-camera';
 
 type OCRCameraProps = {
-  shouldScan: boolean
-  onOCRCallback: (ocrState: OCRState) => void
+  shouldTakePhoto: boolean
+  onPhotoCallback: (photo?: PhotoFile) => void
 }
 
-function OCRCamera({ shouldScan, onOCRCallback }: OCRCameraProps): React.JSX.Element {
+function OCRCamera({ shouldTakePhoto, onPhotoCallback }: OCRCameraProps): React.JSX.Element {
   const { hasPermission, requestPermission } = useCameraPermission();
   const [ isInitialized, setIsInitialized ] = useState(false);
   const device = useCameraDevice('back');
@@ -28,19 +26,18 @@ function OCRCamera({ shouldScan, onOCRCallback }: OCRCameraProps): React.JSX.Ele
 
   const cameraRef = useRef<Camera>(null);
 
-  async function scanOCR() {
+  async function takePhoto() {
     if (cameraRef.current) {
       const photo = await cameraRef.current.takePhoto();
-      const imageURI = photo.path.startsWith('file://') ? photo.path : 'file://' + photo.path;
-      const result = await TextRecognition.recognize(imageURI);
-      onOCRCallback({ ocrResult: { photo, result }});
+      onPhotoCallback(photo);
     }
     else {
-      onOCRCallback({ ocrResult: undefined });
+      onPhotoCallback(undefined);
     }
   }
-  if(shouldScan) {
-    scanOCR();
+
+  if(shouldTakePhoto) {
+    takePhoto();
   }
 
   useEffect(() => {

@@ -140,7 +140,7 @@ function SelectTextView ({ocrResult}: SelectTextViewProps): React.JSX.Element {
       <Image
         style={styles.image}
         source={{
-          uri: 'file://' + ocrResult.photo.path,
+          uri: ocrResult.photo.path.startsWith('file://') ? ocrResult.photo.path : 'file://' + ocrResult.photo.path,
         }}
       />
       {
