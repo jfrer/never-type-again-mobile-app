@@ -52,9 +52,14 @@ function OCRCameraView() {
           </Pressable>
         </View>
         :
-        <View style={StyleSheet.absoluteFill}>
-          <Image style={styles.image} source={{uri: imageURI}}/>
-        </View>
+        <>
+          { imageURI ?
+          <View style={StyleSheet.absoluteFill}>
+            <Image style={styles.image} source={{uri: imageURI}}/>
+          </View>
+          : <></>
+          }
+        </>
       }
     </>
   );
