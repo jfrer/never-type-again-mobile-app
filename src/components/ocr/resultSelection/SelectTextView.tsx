@@ -99,11 +99,12 @@ function SelectTextView ({ocrResult}: SelectTextViewProps): React.JSX.Element {
       largestBlockLineAndBlockCorners.push(largestBlock.cornerPoints);
       const largestArea = calculateLargestSelectionArea(largestBlockLineAndBlockCorners.filter((cornerPoints) => !!cornerPoints));
       const { width, height } = getPhotoWidthHeight(ocrResult.photo);
+      //minimal padding (+1 in each direction) to account for rounding errors
       setControlledSelection({
-        widthFactor: largestArea.width / width,
-        heightFactor: largestArea.height / height,
-        left: largestArea.left / width,
-        top: largestArea.top / height,
+        widthFactor: (largestArea.width + 2) / width,
+        heightFactor: (largestArea.height + 2) / height,
+        left: (largestArea.left - 1) / width,
+        top: (largestArea.top - 1) / height,
       });
     }
   }, [ocrResult, getPhotoWidthHeight]);
