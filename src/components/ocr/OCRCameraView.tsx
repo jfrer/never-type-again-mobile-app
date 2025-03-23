@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import OCRCamera from './OCRCamera';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
 import Styles from '../../utils/Styles';
 import { ParamListBase, useIsFocused, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useOCRResultDispatch } from '../../utils/OCRScanContext';
 import { PhotoFile } from 'react-native-vision-camera';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import TextRecognition from '@react-native-ml-kit/text-recognition';
 
 function OCRCameraView() {
@@ -47,7 +48,7 @@ function OCRCameraView() {
             { shouldTakePhoto && isFocused ?
             <ActivityIndicator size="large" />
             :
-            <Text style={styles.buttonText}>Scan</Text>
+            <Icon name="scan-helper" color={Styles.Colors.blueGray} size={25}/>
             }
           </Pressable>
         </View>
@@ -73,6 +74,8 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: Styles.Colors.primary,
+    borderColor: Styles.Colors.blueGray,
+    borderWidth: 2,
     width: 55,
     height: 55,
     borderRadius: 27.5,

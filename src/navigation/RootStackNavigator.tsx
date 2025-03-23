@@ -8,7 +8,7 @@ import ScanQRCodeModal from '../screens/ScanQRCodeModal';
 import SelectTextAreaModal from '../screens/SelectTextAreaModal';
 
 export type RootStackParamList = {
-  'Doc Lens': undefined;
+  'doc.lens': undefined;
   'Manual Connection': undefined;
   'Send Text': { text: string };
   'Connect via QR-Code': undefined;
@@ -21,7 +21,7 @@ function RootStackNavigator(): React.JSX.Element {
   return (
     <RootStack.Navigator>
       <RootStack.Group>
-        <RootStack.Screen name="Doc Lens" component={MainTabBar} options={{ orientation: 'portrait' }}/>
+        <RootStack.Screen name="doc.lens" component={MainTabBar} options={{ orientation: 'portrait' }}/>
       </RootStack.Group>
         <RootStack.Group screenOptions={{ presentation: 'modal',  orientation: 'portrait' }}>
         <RootStack.Screen name="Manual Connection" component={ManualConnectionModal} />
@@ -36,7 +36,7 @@ function RootStackNavigator(): React.JSX.Element {
 function MainTabBar() {
   return(
     <TabBar screens={
-      [{name: 'Home', component: HomeScreen, iconName: 'home', showBadge: false},
+      [{name: 'Lens', component: HomeScreen, iconName: 'photo-camera', showBadge: false},
        {name: 'Settings', component: SettingsScreen, iconName: 'settings', showBadge: true},
       ]}
       initialRouteName="Settings"
