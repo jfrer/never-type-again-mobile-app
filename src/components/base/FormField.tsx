@@ -48,7 +48,7 @@ function FormField({label, defaultText, validationPattern, invalidLabel, allowed
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{ label }</Text>
-      <View style={[styles.inputContainer, {height: inputStyles?.height ?? styles.inputContainer.height }]}>
+
         <TextInput
           style={[styles.input, inputStyles]}
           onChangeText={updateText}
@@ -56,7 +56,7 @@ function FormField({label, defaultText, validationPattern, invalidLabel, allowed
           {...textInputProps}
           selectionColor={Styles.Colors.darkGray}
         />
-      </View>
+
       {!isValid && text.length > 0 && invalidLabel &&
         <Text style={styles.invalidLabel}>
           { invalidLabel }
@@ -72,6 +72,10 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   input: {
+    borderWidth: 2.5,
+    borderRadius: 2,
+    borderColor: Styles.Colors.primary,
+    borderStyle: 'solid',
     minWidth: 150,
     height: 40,
     color: Styles.Colors.darkGray,
@@ -79,12 +83,13 @@ const styles = StyleSheet.create({
   inputContainer: {
     justifyContent: 'center',
     borderWidth: 2.5,
-    borderRadius: 10,
+    borderRadius: 2,
     height: 40,
     borderColor: Styles.Colors.primary,
     borderStyle: 'solid',
   },
   label: {
+    marginBottom: 2,
     color: Styles.Colors.darkGray,
   },
   invalidLabel: {

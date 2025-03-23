@@ -48,7 +48,7 @@ function SendTextView({ defaultText, onMessageSend }: SendTextViewProps) {
     setLoading(false);
   }
 
-  const checkConnectionStatus = useCallback(async () =>{
+  const checkConnectionStatus = useCallback(async () => {
     setLoadingConnectionStatus(true);
     const _abortController = new AbortController();
     setConnectionStatusAbortController(_abortController);
@@ -108,13 +108,16 @@ const styles = StyleSheet.create({
   },
   formFieldView : {
     marginVertical: 10,
+    alignSelf: 'center',
   },
   buttonView: {
-    width: 100,
+    width: '100%',
     alignSelf: 'center',
   },
   input: {
-    minWidth: '80%',
+    width: '100%',
+    minWidth: '100%',
+    maxWidth: '100%',
     height: 'auto',
     padding: 10,
   },
